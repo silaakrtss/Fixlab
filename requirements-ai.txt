@@ -1,0 +1,18 @@
+# -*- coding: utf-8 -*-
+# Yapay zekâ destekli anonimleştirme (core/anonymize_ai.py) için İSTEĞE BAĞLI paketler.
+# Kurulmazsa sistem core/anonymize.py'deki kural tabanlı çözümle çalışmaya devam eder.
+#
+# Kurulum (yaklaşık 1-1,5 GB):
+#   pip install -r requirements-ai.txt --extra-index-url https://download.pytorch.org/whl/cpu
+#   pip install --no-deps https://huggingface.co/turkish-nlp-suite/tr_core_news_trf/resolve/main/tr_core_news_trf-1.0-py3-none-any.whl
+#
+# Daha hafif model istenirse (PyTorch gerekmez, settings'te ANONIM_NER_MODELI = "tr_core_news_md"):
+#   pip install --no-deps https://huggingface.co/turkish-nlp-suite/tr_core_news_md/resolve/main/tr_core_news_md-1.0-py3-none-any.whl
+#
+# Not: Türkçe modeller spaCy 3.4 için yayımlanmış; spaCy 3.4 Python 3.12'yi desteklemediği için
+# --no-deps ile kuruluyor. spaCy 3.8 + Python 3.12'de denendi ve çalışıyor (yüklenirken bir
+# sürüm uyarısı yazar, zararsızdır).
+presidio-analyzer>=2.2
+presidio-anonymizer>=2.2
+spacy>=3.8,<3.9
+spacy-transformers>=2.0

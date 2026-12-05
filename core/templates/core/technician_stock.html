@@ -1,0 +1,108 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "teknisyen.stok.stok_depo" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/technician.css' %}?v=5"><link rel="stylesheet" href="{% static 'core/css/newdevices.css' %}?v=4"><link rel="stylesheet" href="{% static 'core/css/cargo_queue.css' %}?v=1"><link rel="stylesheet" href="{% static 'core/css/tech_cargo.css' %}?v=1"><link rel="stylesheet" href="{% static 'core/css/tech_stock.css' %}?v=1">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="tech cq ts">
+  <div class="tech-head">
+    <div><h1>{% t "teknisyen.stok.stok_depo" %}</h1><p>{% t "teknisyen.stok.depodaki_parcalari_goruntuleyin_ihtiyacl" %}</p></div>
+    {% if viewas %}{% include "core/_viewas_tools.html" %}{% else %}{% include "core/_notify_bell.html" %}{% endif %}
+  </div>
+  {% if messages %}<ul class="td-msgs">{% for m in messages %}<li class="td-msg td-msg-{{ m.level_tag }}" role="status">{{ m }}</li>{% endfor %}</ul>{% endif %}
+
+  <div class="cq-stats">
+    <div class="cq-stat"><span>{% t "teknisyen.stok.parca_cesidi" %}</span><b>{{ part_total }}</b><small>{% t "teknisyen.stok.depoda_kayitli_toplam" %}</small></div>
+    <div class="cq-stat"><span>{% t "teknisyen.stok.kritik_stok" %}</span><b>{{ critical_total }}</b><small>{% t "teknisyen.stok.minimum_seviyenin_altinda" %}</small></div>
+    <div class="cq-stat"><span>{% t "teknisyen.stok.bekleyen_talebim" %}</span><b>{{ pending_total }}</b><small>{% t "teknisyen.stok.yonetici_degerlendirmesinde" %}</small></div>
+  </div>
+
+  <div class="ts-grid">
+    <section class="ts-parts" aria-labelledby="ts-parts-title">
+      <div class="ts-head"><h2 id="ts-parts-title">{% t "teknisyen.stok.depodaki_parcalar" %}</h2><span>{% t "teknisyen.stok.salt_okunur" %}</span></div>
+      <form class="ts-filter" method="get" id="ts-filter" role="search">
+        <label class="sr-only" for="ts-q">{% t "teknisyen.stok.ara" %}</label>
+        <span class="cq-search ts-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="ts-q" name="q" value="{{ q }}" placeholder="{% t 'teknisyen.stok.stok_kodu_veya_parca_adi' %}" maxlength="100" autocomplete="off">
+        </span>
+        <label class="ts-crit"><input type="checkbox" name="kritik" value="1" id="ts-crit" {% if critical_only %}checked{% endif %}><span>{% t "teknisyen.stok.sadece_kritik_olanlar" %}</span></label>
+        <noscript><button class="nd-go" type="submit">{% t "teknisyen.stok.filtrele" %}</button></noscript>
+      </form>
+      <div class="nd-card">
+        {% if parts %}
+        <div class="nd-scroll"><table class="nd-table ts-table">
+          <thead><tr><th>{% t "teknisyen.stok.stok_kodu" %}</th><th>{% t "teknisyen.stok.parca" %}</th><th>{% t "teknisyen.stok.stok" %}</th><th>{% t "teknisyen.stok.min_seviye" %}</th><th>{% t "teknisyen.stok.durum" %}</th></tr></thead>
+          <tbody>
+          {% for p in parts %}
+            <tr>
+              <td class="nd-code">{{ p.code }}</td>
+              <td class="ts-name">{{ p.name }}</td>
+              <td class="ts-qty{% if p.is_critical %} is-crit{% endif %}">{% t "teknisyen.stok.adet" quantity=p.quantity %}</td>
+              <td class="ts-min">{% t "teknisyen.stok.adet_2" critical_level=p.critical_level %}</td>
+              <td>{% if p.is_critical %}<span class="ts-pill ts-pill-crit">{% t "teknisyen.stok.kritik" %}</span>{% else %}<span class="ts-pill ts-pill-ok">{% t "teknisyen.stok.yeterli" %}</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% elif filtered %}
+        <p class="nd-empty">{% t "teknisyen.stok.aramaniza_uyan_parca_bulunamadi" %}</p>
+        {% else %}
+        <p class="nd-empty">{% t "teknisyen.stok.depoda_kayitli_parca_yok" %}</p>
+        {% endif %}
+        <div class="cq-card-foot"><span>{% if filtered %}{% t "teknisyen.stok.parca_gosteriliyor" parts=parts|length part_total=part_total %}{% else %}{% t "teknisyen.stok.parcanin_tumu_gosteriliyor" part_total=part_total %}{% endif %}</span><span>{% t "teknisyen.stok.kritik_minimum_seviyenin_altinda" %}</span></div>
+      </div>
+    </section>
+
+    <aside class="nd-card cq-box ts-form" aria-labelledby="ts-form-title">
+      <h2 id="ts-form-title">{% t "teknisyen.stok.yeni_parca_talebi" %}</h2>
+      <p class="cq-muted">{% t "teknisyen.stok.depoda_olmayan_veya_tedarik_edilmesini" %}</p>
+      {% if viewas %}
+      <p class="cq-muted ts-lock">{% t "teknisyen.stok.goruntuleme_modu_talep_olusturulamaz" %}</p>
+      {% else %}
+      <form method="post" novalidate>{% csrf_token %}
+        <div class="td-field"><label for="{{ form.part_name.id_for_label }}">{% t "teknisyen.stok.parca_adi" %}</label>{{ form.part_name }}
+          {% for e in form.part_name.errors %}<p class="ts-err">{{ e }}</p>{% endfor %}</div>
+        <div class="td-field"><label for="{{ form.quantity.id_for_label }}">{% t "teknisyen.stok.talep_edilen_miktar_adet" %}</label>{{ form.quantity }}
+          <p class="ts-hint">{% t "teknisyen.stok.en_az_1_adet_pozitif" %}</p>
+          {% for e in form.quantity.errors %}<p class="ts-err">{{ e }}</p>{% endfor %}</div>
+        <div class="td-field"><label for="{{ form.note.id_for_label }}">{% t "teknisyen.stok.not_istege_bagli" %}</label>{{ form.note }}
+          {% for e in form.note.errors %}<p class="ts-err">{{ e }}</p>{% endfor %}</div>
+        <button type="submit" class="tc-btn ts-send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>{% t "teknisyen.stok.talep_gonder" %}</button>
+        <p class="ts-info"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>{% t "teknisyen.stok.talebiniz_yoneticiye_iletilir_bu_islem" %}</p>
+      </form>
+      {% endif %}
+    </aside>
+  </div>
+
+  <section class="ts-reqs" aria-labelledby="ts-req-title">
+    <div class="ts-head"><h2 id="ts-req-title">{% t "teknisyen.stok.taleplerim" %} <span class="tc-count ts-badge">{{ request_total }}</span></h2><span>{% t "teknisyen.stok.adina_olusturulan_talepler" display_name=person.display_name %}</span></div>
+    <div class="nd-card">
+      {% if requests %}
+      <div class="nd-scroll"><table class="nd-table ts-table">
+        <thead><tr><th>{% t "teknisyen.stok.talep_no" %}</th><th>{% t "teknisyen.stok.talep_eden" %}</th><th>{% t "teknisyen.stok.parca" %}</th><th>{% t "teknisyen.stok.miktar" %}</th><th>{% t "teknisyen.stok.not" %}</th><th>{% t "teknisyen.stok.durum" %}</th></tr></thead>
+        <tbody>
+        {% for r in requests %}
+          <tr>
+            <td class="nd-code">{{ r.code }}</td>
+            <td>{{ person.display_name }}</td>
+            <td class="ts-name">{{ r.part_name }}</td>
+            <td><b>{% t "teknisyen.stok.adet" quantity=r.quantity %}</b></td>
+            <td class="ts-note">{{ r.note|default:"—" }}</td>
+            <td><span class="ts-pill ts-pill-{{ r.status }}">{{ r.get_status_display }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}
+      <p class="nd-empty">{% t "teknisyen.stok.henuz_parca_talebi_olusturulmadi" %}</p>
+      {% endif %}
+    </div>
+    <p class="cq-muted ts-foot">{% if request_total > request_limit %}{% t "teknisyen.stok.en_yeni_talep_gosteriliyor_toplam" request_limit=request_limit request_total=request_total %} {% endif %}{% t "teknisyen.stok.talepler_yonetici_tarafindan_degerlendir" %}</p>
+  </section>
+  {% if viewas %}{% include "core/_viewas_note.html" %}{% endif %}
+</div>
+<script>
+(function(){var f=document.getElementById('ts-filter'),c=document.getElementById('ts-crit');if(f&&c)c.addEventListener('change',function(){f.submit();});})();
+</script>
+{% endblock %}

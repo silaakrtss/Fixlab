@@ -1,0 +1,20 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "admin.kayit_olusturuldu.kayit_olusturuldu" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/newdevices.css' %}?v=4"><link rel="stylesheet" href="{% static 'core/css/admin_devices.css' %}?v=1">{% endblock %}
+{% block content %}
+<div class="ad ad-done">
+  <section class="ad-done-card" aria-labelledby="ad-done-title">
+    <span class="ad-tick" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+    <h1 id="ad-done-title">{% t "admin.kayit_olusturuldu.kayit_olusturuldu" %}</h1>
+    {% if mail_sent is True %}<p>{% t "admin.kayit_olusturuldu.musteriye_bu_takip_kodu_e" %}</p>
+    {% elif mail_sent is False %}<p class="ad-warn" role="alert">{% t "admin.kayit_olusturuldu.takip_kodu_e_posta_ile" %}</p>
+    {% else %}<p>{% t "admin.kayit_olusturuldu.takip_kodu_musteri_kaydina_islendi" %}</p>{% endif %}
+    <strong class="ad-code" aria-label="{% t 'admin.kayit_olusturuldu.takip_kodu' %}">{{ device.tracking_id }}</strong>
+    <div class="ad-done-actions">
+      <a class="ad-btn ad-btn-ghost" href="{% url 'core:admin_device_detail' device.pk %}">{% t "admin.kayit_olusturuldu.cihaz_detayina_git" %}</a>
+      <a class="ad-link" href="{% url 'core:admin_device_list' %}">{% t "admin.kayit_olusturuldu.cihazlar_listesini_goruntule" %}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

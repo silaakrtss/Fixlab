@@ -1,0 +1,56 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "teknisyen.gecmis.gecmis_islerim" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/technician.css' %}?v=4"><link rel="stylesheet" href="{% static 'core/css/newdevices.css' %}?v=4"><link rel="stylesheet" href="{% static 'core/css/admin_devices.css' %}?v=1"><link rel="stylesheet" href="{% static 'core/css/tech_history.css' %}?v=1">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="tech th">
+  <div class="tech-head">
+    <div><h1>{% t "teknisyen.gecmis.gecmis_islerim" %}</h1><p>{% if viewas %}{% t "teknisyen.gecmis.adli_teknisyenin_tamamladigi" display_name=viewas.display_name %}{% else %}{% t "teknisyen.gecmis.tamamladiginiz" %}{% endif %} {% t "teknisyen.gecmis.servis_kayitlari" %}</p></div>
+    {% if viewas %}{% include "core/_viewas_tools.html" %}{% else %}{% include "core/_notify_bell.html" %}{% endif %}
+  </div>
+
+  <form class="nd-filter" method="get" role="search">
+    <label class="sr-only" for="th-q">{% t "teknisyen.gecmis.ara" %}</label>
+    <input type="search" id="th-q" name="q" value="{{ q }}" placeholder="{% t 'teknisyen.gecmis.takip_kodu_veya_cihaz_ara' %}" maxlength="100" autocomplete="off">
+    <noscript><button class="nd-go" type="submit">{% t "teknisyen.gecmis.ara" %}</button></noscript>
+  </form>
+
+  <section class="nd-card" aria-label="{% t 'teknisyen.gecmis.gecmis_isler' %}">
+    {% if devices %}
+    <div class="nd-scroll"><table class="nd-table th-table">
+      <thead><tr><th>{% t "teknisyen.gecmis.takip_kodu" %}</th><th>{% t "teknisyen.gecmis.cihaz" %}</th><th>{% t "teknisyen.gecmis.musteri" %}</th><th>{% t "teknisyen.gecmis.tamamlanma" %}</th><th>{% t "teknisyen.gecmis.kullanilan_parca" %}</th><th>{% t "teknisyen.gecmis.durum" %}</th><th><span class="sr-only">{% t "teknisyen.gecmis.islem" %}</span></th></tr></thead>
+      <tbody>
+      {% for d in devices %}
+        <tr>
+          <td class="nd-code">{{ d.tracking_id }}</td>
+          <td>{{ d.brand }} {{ d.model }}</td>
+          <td>{{ d.customer_name }}</td>
+          <td class="nd-date">{{ d.done_label }}</td>
+          <td class="th-parts">{{ d.parts_label|default:"—" }}</td>
+          <td><span class="ad-pill ad-pill-{{ d.pill_tone }}">{{ d.get_status_display }}</span></td>
+          <td class="nd-op"><a class="ad-detail" href="{% if viewas %}{% url 'core:viewas_history_device' viewas.pk d.tracking_id %}{% else %}{% url 'core:technician_history_device' d.tracking_id %}{% endif %}">{% t "teknisyen.gecmis.detay" %}</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% elif filtered %}
+    <p class="nd-empty">{% t "teknisyen.gecmis.aramaniza_uyan_kayit_bulunamadi" %}</p>
+    {% else %}
+    <p class="nd-empty">{% t "teknisyen.gecmis.henuz_tamamlanmis_servis_kaydi_yok" %}</p>
+    {% endif %}
+  </section>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="ad-foot">
+    <span>{% t "teknisyen.gecmis.toplam_kayit" total=total %}</span>
+    <nav class="ad-pages" aria-label="{% t 'teknisyen.gecmis.sayfalar' %}">
+      {% if page_obj.has_previous %}<a href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="{% t 'teknisyen.gecmis.onceki_sayfa' %}">‹</a>{% endif %}
+      <span class="is-current" aria-current="page">{{ page_obj.number }}</span>
+      {% if page_obj.has_next %}<a href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="{% t 'teknisyen.gecmis.sonraki_sayfa' %}">›</a>{% endif %}
+    </nav>
+  </div>
+  {% endif %}
+  {% if viewas %}{% include "core/_viewas_note.html" %}{% endif %}
+</div>
+{% endblock %}

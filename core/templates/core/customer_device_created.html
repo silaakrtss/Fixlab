@@ -1,0 +1,67 @@
+{% extends "core/base_customer_app.html" %}{% load dil %}
+{% block title %}{% t "musteri.kayit_olusturuldu.on_kayit_alindi" %}{% endblock %}
+{% block crumb %}{% t "musteri.kayit_olusturuldu.cihaz_kaydi_olustur" %}{% endblock %}
+{% block content %}
+<div class="pt-done">
+<section class="pt-card" style="padding:32px">
+  <div class="pt-done-head">
+    <div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <div><h1>{% t "musteri.kayit_olusturuldu.on_kayit_alindi" %}</h1><p>{% t "musteri.kayit_olusturuldu.cihaz_bilgileriniz_ve_ariza_aciklamaniz" %}</p></div>
+  </div>
+
+  <div class="pt-code">
+    <div><small>{% t "musteri.kayit_olusturuldu.cihaz_takip_kodunuz" %}</small><strong>{{ device.tracking_id }}</strong><small>{% t "musteri.kayit_olusturuldu.servis_durumunu_sorgularken_bu_kodu" %}</small></div>
+    <button type="button" class="pt-btn pt-btn-sm" id="copy-code" data-code="{{ device.tracking_id }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>{% t "musteri.kayit_olusturuldu.kopyala" %}</span></button>
+  </div>
+
+  <div class="pt-grid2">
+    <div><small class="pt-muted">{% t "musteri.kayit_olusturuldu.cihaz" %}</small><b style="display:block;margin-top:2px">{{ device.title }}</b><span class="pt-muted">{{ device.get_device_type_display }}</span></div>
+    <div><small class="pt-muted">{% t "musteri.kayit_olusturuldu.bildirilen_ariza" %}</small><b style="display:block;margin-top:2px">{{ device.issue_title|default:"—" }}</b><span class="pt-muted">{{ device.issue_description|truncatechars:160 }}</span></div>
+  </div>
+  <hr class="pt-divider">
+
+  <b>{% t "musteri.kayit_olusturuldu.ekler_dosya" attachments=attachments|length %}</b>
+  {% if attachments %}
+  <ul class="pt-attach">
+    {% for a in attachments %}<li>{{ a.original_name }} · {{ a.get_kind_display }} · {{ a.extension }} · {{ a.size_label }}</li>{% endfor %}
+  </ul>
+  {% else %}<p class="pt-muted" style="margin:6px 0 0">{% t "musteri.kayit_olusturuldu.ek_dosya_eklenmedi" %}</p>{% endif %}
+
+  <div class="pt-info" style="margin-top:20px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>{% t "musteri.kayit_olusturuldu.bu_kayit_cihazin_fiziksel_olarak" %}</span></div>
+
+  {% if device.is_cargo %}
+    <div class="pt-box"><h3>{% t "musteri.kayit_olusturuldu.kargo_bekleniyor_kargo_ile_gonderim" %}</h3><p>{% t "musteri.kayit_olusturuldu.cihaz_henuz_sirkete_teslim_edilmedi" %}</p></div>
+    <div class="pt-box">
+      <h3>{% t "musteri.kayit_olusturuldu.kargo_adimlari" %}</h3>
+      <ol class="pt-steps" style="list-style:none">
+        <li><span class="pt-num">1</span><div><b>{% t "musteri.kayit_olusturuldu.cihazi_kargo_icin_hazirlayin" %}</b><span>{% t "musteri.kayit_olusturuldu.sarj_aleti_adaptor_ve_varsa" %}</span></div></li>
+        <li><span class="pt-num">2</span><div><b>{% t "musteri.kayit_olusturuldu.cihazi_sirkete_kargolayin" %}</b><span>{% t "musteri.kayit_olusturuldu.kargo_firmasini_secin_paketi_teslim" %}</span></div></li>
+        <li><span class="pt-num">3</span><div><b>{% t "musteri.kayit_olusturuldu.sirket_onarimi_tamamlayacak" %}</b><span>{% t "musteri.kayit_olusturuldu.cihaz_servise_ulastiktan_sonra_teknik" %}</span></div></li>
+      </ol>
+    </div>
+    <div class="pt-rowbtns">
+      <a class="pt-btn pt-btn-primary" href="{% url 'core:customer_cargo' device.tracking_id %}">{% t "musteri.kayit_olusturuldu.kargo_adimlarini_goruntule" %}</a>
+      <a class="pt-btn" href="{% url 'core:customer_home' %}">{% t "musteri.kayit_olusturuldu.ana_sayfaya_don" %}</a>
+      {% include "core/_cancel_device_form.html" %}
+    </div>
+  {% else %}
+    <div class="pt-box"><h3>{% t "musteri.kayit_olusturuldu.teslim_bekleniyor_kendim_teslim_edecegim" %}</h3><p>{% t "musteri.kayit_olusturuldu.cihaz_henuz_servise_teslim_edilmedi" %}</p></div>
+    <div class="pt-box">
+      <h3>{% t "musteri.kayit_olusturuldu.teslim_adimlari" %}</h3>
+      <ol class="pt-steps" style="list-style:none">
+        <li><span class="pt-num">1</span><div><b>{% t "musteri.kayit_olusturuldu.cihazi_servise_getirin" %}</b><span>{% t "musteri.kayit_olusturuldu.sarj_aleti_adaptor_ve_varsa_2" %}{% if COMPANY_ADDRESS %} {% t "musteri.kayit_olusturuldu.adres" COMPANY_ADDRESS=COMPANY_ADDRESS %}{% endif %} {% t "musteri.kayit_olusturuldu.calisma_saatleri" SERVICE_HOURS=SERVICE_HOURS %}</span></div></li>
+        <li><span class="pt-num">2</span><div><b>{% t "musteri.kayit_olusturuldu.takip_kodunuzu_yaninizda_bulundurun" %}</b><span>{% t "musteri.kayit_olusturuldu.teslim_sirasinda" %} <b style="display:inline" class="pt-mono">{{ device.tracking_id }}</b> {% t "musteri.kayit_olusturuldu.kodunu_soylemeniz_yeterli" %}</span></div></li>
+        <li><span class="pt-num">3</span><div><b>{% t "musteri.kayit_olusturuldu.sirket_onarimi_tamamlayacak" %}</b><span>{% t "musteri.kayit_olusturuldu.cihaz_teslim_alindiktan_sonra_teknik" %}</span></div></li>
+      </ol>
+    </div>
+    <div class="pt-rowbtns">
+      <a class="pt-btn pt-btn-primary" href="{% url 'core:customer_device_lookup' %}?kod={{ device.tracking_id|urlencode }}">{% t "musteri.kayit_olusturuldu.kaydi_goruntule" %}</a>
+      <a class="pt-btn" href="{% url 'core:customer_home' %}">{% t "musteri.kayit_olusturuldu.ana_sayfaya_don" %}</a>
+      {% include "core/_cancel_device_form.html" %}
+    </div>
+  {% endif %}
+</section>
+{% include "core/_help_box.html" %}
+</div>
+{% endblock %}

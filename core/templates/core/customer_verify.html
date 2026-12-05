@@ -1,0 +1,6 @@
+{% extends "core/base_customer.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "musteri.uyelik_dogrula.e_posta_dogrulama_fixlab" %}{% endblock %}
+{% block head_right %}<a class="cp-head-link" href="{% url 'core:login' %}">{% t "musteri.uyelik_dogrula.personel_girisi" %}</a>{% endblock %}
+{% block content %}{% include "core/_verify_code_body.html" %}{% endblock %}
+{% block scripts %}<script src="{% static 'core/js/reset.js' %}?v=2" defer></script>{% endblock %}

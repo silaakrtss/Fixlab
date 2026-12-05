@@ -1,0 +1,162 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{{ device.title }} · {{ page_label }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/newdevices.css' %}?v=4">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="ndd">
+  <div class="ndd-top">
+    <a class="ndd-back" href="{{ back_url }}">{{ back_label }}</a>
+    {% include "core/_notify_bell.html" %}
+  </div>
+
+  <div class="ndd-grid">
+    <div class="ndd-col">
+      <section class="ndd-card ndd-hero" aria-labelledby="ndd-title">
+        <div>
+          <h1 id="ndd-title">{{ device.title }}</h1>
+          <p class="ndd-sub">{% t "admin.cihaz_detay.kayit" tracking_id=device.tracking_id registered_long=registered_long %}</p>
+        </div>
+        {% if device.technician_id %}<span class="nd-pill nd-pill-ok">{% t "admin.cihaz_detay.teknisyen_atandi" %}</span>{% else %}<span class="nd-pill nd-pill-wait">{% t "admin.cihaz_detay.atama_bekliyor" %}</span>{% endif %}
+      </section>
+
+      <section class="ndd-card" aria-labelledby="ndd-device">
+        <h2 id="ndd-device">{% t "admin.cihaz_detay.cihaz_bilgileri" %}</h2>
+        <dl class="ndd-fields">
+          <div><dt>{% t "admin.cihaz_detay.marka_model" %}</dt><dd>{{ device.title }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.cihaz_turu" %}</dt><dd>{{ device.get_device_type_display }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.seri_numarasi" %}</dt><dd>{{ device.serial_number|default:"—" }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.garanti_durumu" %}</dt><dd>{{ warranty_label }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.teslim_yontemi" %}</dt><dd>{{ delivery_label }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.aksesuarlar" %}</dt><dd>{{ device.accessories|default:"—" }}</dd></div>
+          {% if device.issue_title %}<div class="ndd-wide"><dt>{% t "admin.cihaz_detay.ariza_basligi" %}</dt><dd>{{ device.issue_title }}</dd></div>{% endif %}
+          <div class="ndd-wide"><dt>{% t "admin.cihaz_detay.ariza_aciklamasi" %}</dt><dd class="ndd-text">{{ device.issue_description }}</dd></div>
+        </dl>
+        <div class="ndd-files">
+          <span>{% t "admin.cihaz_detay.ekler" %}</span>
+          {% for a in attachments %}<a class="ndd-chip" href="{% url 'core:attachment' a.pk %}" target="_blank" rel="noopener">{{ a.original_name }}</a>{% empty %}<span class="ndd-none">{% t "admin.cihaz_detay.ek_dosya_yok" %}</span>{% endfor %}
+        </div>
+      </section>
+
+      <section class="ndd-card" aria-labelledby="ndd-customer">
+        <h2 id="ndd-customer">{% t "admin.cihaz_detay.musteri_bilgileri" %}</h2>
+        <dl class="ndd-fields">
+          <div><dt>{% t "admin.cihaz_detay.ad_soyad" %}</dt><dd>{{ device.customer_name }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.musteri_no" %}</dt><dd>{{ customer_no }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.telefon" %}</dt><dd>{{ device.customer_phone|default:"—" }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.e_posta" %}</dt><dd class="ndd-break">{{ device.customer_email|default:"—" }}</dd></div>
+          <div class="ndd-wide"><dt>{% t "admin.cihaz_detay.adres" %}</dt><dd>{{ cargo_address|default:"—" }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="ndd-card" aria-labelledby="ndd-stage">
+        <h2 id="ndd-stage">{% t "admin.cihaz_detay.durum_hangi_asamada" %}</h2>
+        <ol class="ndd-steps">
+          {% for st in steps %}
+          <li class="is-{{ st.state }}"{% if st.state == 'current' %} aria-current="step"{% endif %}><span class="ndd-dot">{{ st.number }}</span><span class="ndd-step-label">{{ st.label }}</span></li>
+          {% endfor %}
+        </ol>
+        <p class="ndd-note" role="status">{{ stage_note }}</p>
+      </section>
+
+      <section class="ndd-card" aria-labelledby="ndd-history">
+        <h2 id="ndd-history">{% t "admin.cihaz_detay.islem_gecmisi" %}</h2>
+        <ul class="ndd-history">
+          {% for ev in history %}
+          <li><span class="ndd-bullet" aria-hidden="true"></span><div><p>{{ ev.text }}</p><time>{{ ev.when }}</time></div></li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+
+    <aside class="ndd-side">
+      <section class="ndd-card" aria-labelledby="ndd-summary">
+        <h2 id="ndd-summary">{% t "admin.cihaz_detay.kayit_ozeti" %}</h2>
+        <dl class="ndd-rows">
+          <div><dt>{% t "admin.cihaz_detay.takip_kodu" %}</dt><dd>{{ device.tracking_id }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.kayit_tarihi" %}</dt><dd>{{ registered_short }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.asama" %}</dt><dd>{{ stage_label }}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.atanan_teknisyen" %}</dt><dd>{% if device.technician_id %}{{ device.technician.display_name }}{% else %}<span class="ndd-unassigned">{% t "admin.cihaz_detay.henuz_atanmadi" %}</span>{% endif %}</dd></div>
+          <div><dt>{% t "admin.cihaz_detay.tahmini_ucret" %}</dt><dd>{{ cost_label }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="ndd-card" aria-labelledby="ndd-prev">
+        <h2 id="ndd-prev">{% t "admin.cihaz_detay.musterinin_onceki_kayitlari" %}</h2>
+        {% for p in previous_devices %}
+        <div class="ndd-prev">
+          <div><b>{{ p.title }}</b><small>{{ p.tracking_id }} · {{ p.when_label }}</small></div>
+          <span class="ndd-tone ndd-tone-{{ p.tone }}">{{ p.get_status_display }}</span>
+        </div>
+        {% empty %}
+        <p class="ndd-none">{% t "admin.cihaz_detay.bu_musterinin_baska_kaydi_yok" %}</p>
+        {% endfor %}
+      </section>
+    </aside>
+  </div>
+
+  {% if can_receive_in_person %}
+  <form class="ndd-card ndd-receive" method="post" id="receive-form" aria-labelledby="ndd-receive-title">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="receive">
+    <h2 id="ndd-receive-title">{% t "admin.cihaz_detay.cihaz_elden_teslim_alindi" %}</h2>
+    <p class="ndd-assign-lead">{% t "admin.cihaz_detay.musteri_cihazi_servise_kendisi_getirdiys" %}</p>
+    <label class="ndd-label" for="ndd-by">{% t "admin.cihaz_detay.teslim_eden_kisi" %} <span>{% t "admin.cihaz_detay.istege_bagli" %}</span></label>
+    <input class="ndd-input" type="text" id="ndd-by" name="delivered_by" maxlength="80" value="{{ device.customer_name }}" autocomplete="off">
+    <label class="ndd-label" for="ndd-rnote">{% t "admin.cihaz_detay.teslim_alma_notu" %} <span>{% t "admin.cihaz_detay.istege_bagli" %}</span></label>
+    <textarea class="ndd-textarea" id="ndd-rnote" name="receive_note" rows="3" maxlength="140" placeholder="{% t 'admin.cihaz_detay.orn_sarj_aleti_ve_kilif' %}"></textarea>
+    <div class="ndd-assign-foot">
+      <p></p>
+      <div class="ndd-actions"><button class="ndd-btn ndd-btn-primary" type="submit">{% t "admin.cihaz_detay.teslim_alindi_olarak_isaretle" %}</button></div>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if not assign_closed %}
+  <form class="ndd-card ndd-assign{% if not can_assign %} is-locked{% endif %}" method="post" id="assign-form" aria-labelledby="ndd-assign-title">
+    {% csrf_token %}
+    <h2 id="ndd-assign-title">{% if already_assigned %}{% t "admin.cihaz_detay.teknisyeni_degistir" %}{% else %}{% t "admin.cihaz_detay.teknisyene_ata" %}{% endif %}</h2>
+    <p class="ndd-assign-lead">{% t "admin.cihaz_detay.kaydi_isleme_alacak_teknisyeni_secin" %}</p>
+    {% if not can_assign %}<p class="ndd-note ndd-note-warn" role="status">{{ assign_reason }}</p>{% endif %}
+
+    {% if available_count %}
+    <label class="ndd-label" for="ndd-tech">{% t "admin.cihaz_detay.teknisyen" %} <span>{% t "admin.cihaz_detay.en_az_isi_olandan_en" %}</span></label>
+    <select class="ndd-select" id="ndd-tech" name="technician" required{% if not can_assign %} disabled{% endif %}>
+      {% for r in technicians %}
+      <option value="{{ r.tech.pk }}" data-name="{{ r.tech.display_name }}"{% if r.tech.pk == selected_id %} selected{% endif %}{% if not r.available %} disabled{% endif %}>{% t "admin.cihaz_detay.aktif_is" display_name=r.tech.display_name open_jobs=r.open_jobs %}{% if r.specialization %} · {{ r.specialization }}{% endif %}{% if r.on_leave %} {% t "admin.cihaz_detay.izinde" %}{% endif %}</option>
+      {% endfor %}
+    </select>
+
+    <label class="ndd-label" for="ndd-note">{% t "admin.cihaz_detay.teknisyene_not" %} <span>{% t "admin.cihaz_detay.istege_bagli" %}</span></label>
+    <textarea class="ndd-textarea" id="ndd-note" name="note" rows="3" maxlength="200"{% if not can_assign %} disabled{% endif %} placeholder="{% t 'admin.cihaz_detay.orn_musteri_veriyi_yedekletmek_istemiyor' %}">{{ note }}</textarea>
+    {% else %}
+    <p class="ndd-note ndd-note-warn" role="alert">{% t "admin.cihaz_detay.su_anda_atanabilecek_teknisyen_yok" %}</p>
+    {% endif %}
+
+    <div class="ndd-assign-foot">
+      <p id="ndd-selected">{% if selected_name %}{% t "admin.cihaz_detay.secili_teknisyen" %} <b>{{ selected_name }}</b> {% t "admin.cihaz_detay.atama_sonrasi_teknisyene_bildirim_gider" %}{% endif %}</p>
+      <div class="ndd-actions">
+        <a class="ndd-btn ndd-btn-ghost" href="{{ back_url }}">{% t "admin.cihaz_detay.vazgec" %}</a>
+        <button class="ndd-btn ndd-btn-primary" type="submit"{% if not available_count or not can_assign %} disabled{% endif %}>{% if already_assigned %}{% t "admin.cihaz_detay.teknisyeni_degistir" %}{% else %}{% t "admin.cihaz_detay.teknisyene_ata" %}{% endif %}</button>
+      </div>
+    </div>
+  </form>
+  {% endif %}
+</div>
+<script>
+(function(){
+  var sel=document.getElementById('ndd-tech'),out=document.getElementById('ndd-selected'),form=document.getElementById('assign-form');
+  if(!sel||!out)return;
+  function show(){
+    var o=sel.options[sel.selectedIndex];if(!o)return;
+    out.textContent='';
+    out.appendChild(document.createTextNode('{% t_js "js.secili_teknisyen" %}'));
+    var b=document.createElement('b');b.textContent=o.getAttribute('data-name');out.appendChild(b);
+    out.appendChild(document.createTextNode('{% t_js "js.atama_bildirim" %}'));
+  }
+  sel.addEventListener('change',show);
+  // Çift tıklamayla aynı atamanın iki kez gönderilmesini önler
+  form.addEventListener('submit',function(){var btn=form.querySelector('button[type=submit]');if(btn){setTimeout(function(){btn.disabled=true;},0);}});
+})();
+</script>
+{% endblock %}

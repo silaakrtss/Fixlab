@@ -1,0 +1,5 @@
+{% load dil %}{% if device.customer_can_cancel %}
+<form method="post" action="{% url 'core:customer_device_cancel' device.tracking_id %}" class="pt-cancel-form" onsubmit="return confirm('{% t_js "cihaz.iptal.onay" %}'.replace('{kod}','{{ device.tracking_id|escapejs }}'));">{% csrf_token %}
+  <button type="submit" class="pt-btn pt-btn-danger">{% t "cihaz.iptal.kaydi_iptal_et" %}</button>
+</form>
+{% endif %}

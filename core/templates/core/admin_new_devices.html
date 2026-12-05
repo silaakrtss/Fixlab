@@ -1,0 +1,77 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "admin.yeni_kayitlar.yeni_kayitlar" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/newdevices.css' %}?v=4">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="nd">
+  <div class="nd-bellrow">{% include "core/_notify_bell.html" %}</div>
+  <div class="nd-head"><h1>{% t "admin.yeni_kayitlar.yeni_kayitlar" %}</h1><p>{% t "admin.yeni_kayitlar.musterilerden_gelen_ve_teknisyen_atanmay" %}</p></div>
+
+  {% if total_new %}
+  <div class="nd-banner" role="status">
+    <span class="nd-count" aria-hidden="true">{{ total_new }}</span>
+    <div><strong>{% t "admin.yeni_kayitlar.yeni_kayit_teknisyen_atanmasini_bekliyor" total_new=total_new %}</strong>
+      <p>{% t "admin.yeni_kayitlar.detaya_girerek_musteri_ve_cihaz" %}</p></div>
+  </div>
+  {% else %}
+  <div class="nd-banner nd-banner-ok" role="status">
+    <span class="nd-count nd-count-ok" aria-hidden="true">0</span>
+    <div><strong>{% t "admin.yeni_kayitlar.teknisyen_atanmasini_bekleyen_yeni_kayit" %}</strong>
+      <p>{% t "admin.yeni_kayitlar.musterilerin_olusturdugu_yeni_servis_kay" %}</p></div>
+  </div>
+  {% endif %}
+
+  <form class="nd-filter" method="get" id="nd-filter" role="search">
+    <label class="sr-only" for="nd-q">{% t "admin.yeni_kayitlar.ara" %}</label>
+    <input type="search" id="nd-q" name="q" value="{{ q }}" placeholder="{% t 'admin.yeni_kayitlar.takip_kodu_musteri_veya_cihaz' %}" maxlength="100" autocomplete="off">
+    <label class="sr-only" for="nd-type">{% t "admin.yeni_kayitlar.cihaz_turu" %}</label>
+    <select id="nd-type" name="type">
+      <option value="">{% t "admin.yeni_kayitlar.tum_cihaz_turleri" %}</option>
+      {% for value, label in type_choices %}<option value="{{ value }}" {% if value == dtype %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <label class="sr-only" for="nd-sort">{% t "admin.yeni_kayitlar.siralama" %}</label>
+    <select id="nd-sort" name="sort">
+      <option value="new" {% if sort == 'new' %}selected{% endif %}>{% t "admin.yeni_kayitlar.en_yeni_once" %}</option>
+      <option value="old" {% if sort == 'old' %}selected{% endif %}>{% t "admin.yeni_kayitlar.en_eski_once" %}</option>
+    </select>
+    <noscript><button class="nd-go" type="submit">{% t "admin.yeni_kayitlar.filtrele" %}</button></noscript>
+  </form>
+
+  <section class="nd-card" aria-label="{% t 'admin.yeni_kayitlar.yeni_kayitlar_listesi' %}">
+    {% if devices %}
+    <div class="nd-scroll"><table class="nd-table">
+      <thead><tr><th>{% t "admin.yeni_kayitlar.takip_kodu" %}</th><th>{% t "admin.yeni_kayitlar.musteri" %}</th><th>{% t "admin.yeni_kayitlar.cihaz" %}</th><th>{% t "admin.yeni_kayitlar.ariza_ozeti" %}</th><th>{% t "admin.yeni_kayitlar.kayit_tarihi" %}</th><th>{% t "admin.yeni_kayitlar.durum" %}</th><th><span class="sr-only">{% t "admin.yeni_kayitlar.islem" %}</span></th></tr></thead>
+      <tbody>
+      {% for d in devices %}
+        <tr>
+          <td class="nd-code">{{ d.tracking_id }}</td>
+          <td>{{ d.customer_name }}</td>
+          <td>{{ d.brand }} {{ d.model }}</td>
+          <td class="nd-issue">{% if d.issue_title %}{{ d.issue_title|truncatechars:60 }}{% else %}{{ d.issue_description|truncatechars:60 }}{% endif %}</td>
+          <td class="nd-date">{{ d.registered_label }}</td>
+          <td>{% if d.waiting_assignment %}<span class="nd-pill nd-pill-wait">{% t "admin.yeni_kayitlar.atama_bekliyor" %}</span>{% else %}<span class="nd-pill nd-pill-other">{{ d.get_status_display }}</span>{% endif %}</td>
+          <td class="nd-op"><a class="nd-assign" href="{% url 'core:admin_new_device_detail' d.pk %}">{% t "admin.yeni_kayitlar.detay_ve_ata" %}</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% elif filtered %}
+    <p class="nd-empty">{% t "admin.yeni_kayitlar.aramaniza_uyan_yeni_kayit_bulunamadi" %}</p>
+    {% else %}
+    <p class="nd-empty">{% t "admin.yeni_kayitlar.su_anda_teknisyen_atanmasini_bekleyen" %}</p>
+    {% endif %}
+  </section>
+
+  <div class="nd-foot">
+    <span>{% t "admin.yeni_kayitlar.toplam_yeni_kayit" shown_count=shown_count %}</span>
+    <span>{% t "admin.yeni_kayitlar.teknisyen_atanan_kayitlar_bu_listeden" %}</span>
+  </div>
+</div>
+<script>
+(function(){
+  var f=document.getElementById('nd-filter');if(!f)return;
+  ['nd-type','nd-sort'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){f.submit();});});
+})();
+</script>
+{% endblock %}

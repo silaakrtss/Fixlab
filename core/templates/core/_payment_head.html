@@ -1,0 +1,14 @@
+{% load dil %}{# Ödeme ekranları ortak üst bölüm: cihaz kartı + 3 adımlı ilerleme. Kullanım: include with step=1|2|3 #}
+<section class="pt-card py-device">
+  <div class="py-ico">{% include "core/_device_icon.html" %}</div>
+  <div class="py-dev-txt"><b>{{ device.brand }} {{ device.model }}</b><span>{{ device.tracking_id }}</span><small>{{ device.issue_title|default:device.issue_description|truncatechars:70 }}</small></div>
+  <div class="py-dev-right">
+    {% if device.is_paid %}<span class="py-pill py-pill-ok"><i></i>{% if device.status == 'ready' %}{% t "odeme.ortak.geri_gonderim_hazirlaniyor" %}{% elif device.status == 'return_shipping' %}{% t "odeme.ortak.kargoda_size_geliyor" %}{% elif device.status == 'delivered' %}{% t "odeme.ortak.teslim_edildi" %}{% else %}{% t "odeme.ortak.odendi" %}{% endif %}</span>{% else %}<span class="py-pill py-pill-wait"><i></i>{% t "odeme.ortak.odeme_bekleniyor" %}</span>{% endif %}
+    <small>{% t "odeme.ortak.teslim_yontemi" get_delivery_method_display=device.get_delivery_method_display|default:"" %}</small>
+  </div>
+</section>
+<ol class="py-steps" aria-label="{% t 'odeme.ortak.odeme_adimlari' %}">
+  <li class="{% if step == 1 %}is-current{% elif step > 1 %}is-done{% endif %}"><span>1</span>{% t "odeme.ortak.kart_bilgileri" %}</li>
+  <li class="{% if step == 2 %}is-current{% elif step > 2 %}is-done{% endif %}"><span>2</span>{% t "odeme.ortak.banka_dogrulamasi" %}</li>
+  <li class="{% if step == 3 %}is-current{% endif %}{% if step == 3 and device.is_paid %} is-success{% endif %}"><span>3</span>{% t "odeme.ortak.odeme_sonucu" %}</li>
+</ol>

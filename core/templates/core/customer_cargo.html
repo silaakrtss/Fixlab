@@ -1,0 +1,116 @@
+{% extends "core/base_customer_app.html" %}{% load dil %}
+{% block title %}{% t "musteri.kargo.kargo_sureci" %}{% endblock %}
+{% block crumb %}{% t "musteri.kargo.kargo_sureci" %}{% endblock %}
+{% block content %}
+<h1 class="pt-h1">{% t "musteri.kargo.kargo_sureci_2" %}</h1>
+<p class="pt-lead">{{ device.title }} · <span class="pt-mono">{{ device.tracking_id }}</span> {% t "musteri.kargo.cihazinizin_kargoda_hangi_asamada_oldugu" %}</p>
+
+<div class="pt-cargo-grid">
+  <section class="pt-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2>{% t "musteri.kargo.su_anki_asama" %}</h2>
+      <span class="pt-pill pt-pill-{{ device.tone }}">{{ device.get_status_display }}</span>
+    </div>
+    <p class="pt-aside-text" style="margin-bottom:0">{{ device.note }}</p>
+    <div class="pt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ timeline.percent }}" style="margin-top:16px"><i style="width:{{ timeline.percent }}%"></i></div>
+    <ol class="pt-tl" style="margin-top:8px">
+      {% for s in timeline.stages %}
+      <li class="{{ s.state }}">
+        <span class="pt-dot">{% if s.state == 'done' %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+        <div><b>{{ s.title }}</b><p>{{ s.desc }}</p>{% if s.extra %}<span class="extra">{{ s.extra }}</span>{% endif %}{% if s.when %}<time>{{ s.when|date:"d.m.Y, H:i" }}</time>{% endif %}</div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <aside class="pt-stack">
+    {% if can_create_code %}
+    <section class="pt-card">
+      <h2 class="sm">{% t "musteri.kargo.kargo_kodu" %}</h2>
+      <p class="pt-aside-text">{% t "musteri.kargo.cihazinizi_kargo_sirketine_teslim_edeceg" %}</p>
+      <form method="post" action="{% url 'core:customer_cargo_code' device.tracking_id %}">{% csrf_token %}
+        <button type="submit" class="pt-btn pt-btn-primary pt-btn-block">{% t "musteri.kargo.kod_olustur" %}</button>
+      </form>
+      <p class="pt-warn" role="note">{% t "musteri.kargo.kargo_sirketine_verilecegi_zaman_olustur" %}</p>
+    </section>
+    {% endif %}
+
+    {% if device.cargo_code %}
+    <section class="pt-card">
+      <h2 class="sm">{% t "musteri.kargo.kargo_kodunuz" %}</h2>
+      <p class="pt-code-big pt-mono" aria-label="{% t 'musteri.kargo.kargo_kodu' %}">{{ device.cargo_code }}</p>
+      {% if device.cargo_code_created_at %}<p class="pt-aside-text" style="margin:0 0 4px">{% t "musteri.kargo.olusturulma" cargo_code_created_at=device.cargo_code_created_at|date:"d.m.Y, H:i" %}</p>{% endif %}
+      {% if can_dispute %}
+      <p class="pt-aside-text" style="margin-top:12px">{% t "musteri.kargo.kodu_yanlislikla_olusturduysaniz_ya_da" %}</p>
+      <form method="post" action="{% url 'core:customer_cargo_handover_failed' device.tracking_id %}" onsubmit="return confirm('{% t_js "musteri.kargo.js_teslim_edilmedi_onay" %}');">{% csrf_token %}
+        <button type="submit" class="pt-btn pt-btn-danger pt-btn-block">{% t "musteri.kargo.kod_olustu_teslim_saglanmadi" %}</button>
+      </form>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if can_report and device.status == 'in_transit' %}
+    <section class="pt-card">
+      <h2 class="sm">{% t "musteri.kargo.kargo_takip_bilgisi" %}</h2>
+      <p class="pt-aside-text">{% t "musteri.kargo.isterseniz_kargo_sirketinden_aldiginiz_t" %}</p>
+      <form method="post" class="pt-inline" novalidate>{% csrf_token %}
+        <div class="pt-field {% if form.cargo_company.errors %}has-error{% endif %}" style="margin:0">
+          <label for="c-company">{% t "musteri.kargo.kargo_firmasi" %}</label>
+          <select id="c-company" name="cargo_company" required>
+            <option value="">{% t "musteri.kargo.secin" %}</option>
+            {% for value, label in form.cargo_company.field.choices %}<option value="{{ value }}" {% if form.cargo_company.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          {% if form.cargo_company.errors %}<div class="pt-err">{{ form.cargo_company.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="pt-field {% if form.cargo_tracking_code.errors %}has-error{% endif %}" style="margin:0">
+          <label for="c-code">{% t "musteri.kargo.kargo_takip_numarasi" %}</label>
+          <input type="text" id="c-code" name="cargo_tracking_code" maxlength="60" required value="{{ form.cargo_tracking_code.value|default_if_none:'' }}" autocomplete="off">
+          {% if form.cargo_tracking_code.errors %}<div class="pt-err">{{ form.cargo_tracking_code.errors.0 }}</div>{% endif %}
+        </div>
+        <button type="submit" class="pt-btn pt-btn-primary">{% t "musteri.kargo.bilgiyi_kaydet" %}</button>
+      </form>
+    </section>
+    {% endif %}
+
+    {% if device.cargo_tracking_code %}
+    <section class="pt-card">
+      <h2 class="sm">{% t "musteri.kargo.servise_gonderim" %}</h2>
+      <p class="pt-aside-text" style="margin-bottom:0">{{ device.cargo_company|varsayilan_t:"musteri.kargo.firma_belirtilmedi" }}<br>{% t "musteri.kargo.takip_no" %} <b class="pt-mono">{{ device.cargo_tracking_code }}</b>{% if device.cargo_sent_at %}<br>{% t "musteri.kargo.kargoya_verilme" cargo_sent_at=device.cargo_sent_at|date:"d.m.Y, H:i" %}{% endif %}</p>
+    </section>
+    {% endif %}
+
+    {% if device.return_cargo_tracking_code %}
+    <section class="pt-card">
+      <h2 class="sm">{% t "musteri.kargo.geri_gonderim" %}</h2>
+      <p class="pt-aside-text" style="margin-bottom:0">{{ device.return_cargo_company|varsayilan_t:"musteri.kargo.firma_belirtilmedi" }}<br>{% t "musteri.kargo.takip_no" %} <b class="pt-mono">{{ device.return_cargo_tracking_code }}</b></p>
+    </section>
+    {% endif %}
+
+    {% if device.return_cargo_code or can_confirm_receipt %}
+    <section class="pt-card">
+      <h2 class="sm">{% t "musteri.kargo.geri_gonderim_kodu" %}</h2>
+      {% if device.return_cargo_code %}<p class="pt-code-big pt-mono" aria-label="{% t 'musteri.kargo.geri_kargo_kodu' %}">{{ device.return_cargo_code }}</p>{% endif %}
+      {% if can_confirm_receipt %}
+      <p class="pt-aside-text">{% t "musteri.kargo.urununuz_kargoya_verildi_teslim_aldigini" %}</p>
+      <form method="post" action="{% url 'core:customer_receipt_confirm' device.tracking_id %}">{% csrf_token %}
+        <button type="submit" class="pt-btn pt-btn-primary pt-btn-block">{% t "musteri.kargo.urunu_teslim_aldim" %}</button>
+      </form>
+      {% elif device.return_received_at %}
+      <p class="pt-aside-text" style="margin-bottom:0">{% t "musteri.kargo.teslim_alindi" return_received_at=device.return_received_at|date:"d.m.Y, H:i" %}</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="pt-card">
+      <h2 class="sm">{% t "musteri.kargo.geri_gonderim_adresi" %}</h2>
+      <p class="pt-addr" style="margin-top:8px">{{ device.return_recipient }}{% if device.return_phone %} · {{ device.return_phone }}{% endif %}
+{{ device.return_address }}
+{{ device.return_district }} / {{ device.return_city }}</p>
+    </section>
+
+    <a class="pt-btn" href="{% url 'core:customer_device_lookup' %}?kod={{ device.tracking_id|urlencode }}">{% t "musteri.kargo.kayit_ayrintilarini_goruntule" %}</a>
+    {% include "core/_cancel_device_form.html" %}
+  </aside>
+</div>
+{% include "core/_help_box.html" %}
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "core/base_customer.html" %}{% load dil %}
+{% block title %}{% t "musteri.sifremi_unuttum.sifremi_unuttum_fixlab" %}{% endblock %}
+{% block head_right %}<a class="cp-head-link" href="{% url 'core:login' %}">{% t "musteri.sifremi_unuttum.personel_girisi" %}</a>{% endblock %}
+{% block content %}{% include "core/_reset_forgot_body.html" %}{% endblock %}

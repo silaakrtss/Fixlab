@@ -1,0 +1,8 @@
+{% load dil %}<div class="va-bar" role="status">
+  <svg class="va-eye" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+  <div class="va-bar-txt">
+    <b>{% t "goruntule.serit.olarak_goruntuluyorsunuz" display_name=viewas.display_name %}</b>
+    <span>{% t "goruntule.serit.yonetici_salt_okunur_personel_gorunumu" display_name=request.user.display_name %}</span>
+  </div>
+  <a class="va-back" href="{% url 'core:staff_list' %}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>{% t "goruntule.serit.yonetici_hesabina_don" %}</a>
+</div>

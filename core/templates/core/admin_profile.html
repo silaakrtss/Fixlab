@@ -1,0 +1,44 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "admin.profil.profil" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/technician.css' %}?v=5"><link rel="stylesheet" href="{% static 'core/css/tech_profile.css' %}?v=1">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="tech tp">
+  <div class="tech-head">
+    <div><h1>{{ request.user.display_name }}</h1><p>{% t "admin.profil.profil_2" get_role_display=request.user.get_role_display %}</p></div>
+    {% include "core/_notify_bell.html" %}
+  </div>
+  {% if messages %}<ul class="td-msgs">{% for m in messages %}<li class="td-msg td-msg-{{ m.level_tag }}" role="status">{{ m }}</li>{% endfor %}</ul>{% endif %}
+
+  {# --- Hesap bilgileri (salt-okunur) --- #}
+  <section class="tp-card" aria-labelledby="tp-acc-title">
+    <h2 id="tp-acc-title" class="sr-only">{% t "admin.profil.hesap_bilgileri" %}</h2>
+    <div class="tp-grid">
+      <div class="tp-field"><label for="tp-role">{% t "admin.profil.hesap_bilgileri_2" %}</label><input id="tp-role" type="text" value="{{ request.user.get_role_display }}" readonly></div>
+      <div class="tp-field"><label for="tp-phone">{% t "admin.profil.telefon" %}</label><input id="tp-phone" type="text" value="{{ request.user.phone|default:'' }}" placeholder="{% t 'admin.profil.kayitli_telefon_yok' %}" readonly></div>
+      <div class="tp-field tp-wide"><label for="tp-mail">{% t "admin.profil.e_posta" %}</label><input id="tp-mail" type="text" value="{{ request.user.email }}" readonly></div>
+      <div class="tp-field tp-wide"><label for="tp-user">{% t "admin.profil.kullanici_adi" %}</label><input id="tp-user" type="text" value="{{ request.user.username }}" readonly></div>
+    </div>
+  </section>
+
+  {# --- Şifre değiştir (teknisyen profiliyle aynı form ve kurallar) --- #}
+  <section class="tp-card" aria-labelledby="tp-pw-title">
+    <h2 id="tp-pw-title" class="sr-only">{% t "admin.profil.sifreyi_degistir" %}</h2>
+    <form method="post" novalidate>{% csrf_token %}
+      {% if pw_form.non_field_errors %}<div class="tp-formerr" role="alert">{{ pw_form.non_field_errors.0 }}</div>{% endif %}
+      <div class="tp-grid">
+        {% for f in pw_form %}
+        <div class="tp-field tp-wide"><label for="{{ f.id_for_label }}">{% if f.name == 'old_password' %}{% t "admin.profil.mevcut_sifre" %}{% else %}{{ f.label }}{% endif %}</label>{{ f }}
+          {% for e in f.errors %}<p class="tp-err">{{ e }}</p>{% endfor %}</div>
+        {% endfor %}
+      </div>
+      <div class="tp-actions">
+        <button type="submit" class="tp-btn tp-btn-primary">{% t "admin.profil.sifreyi_degistir_2" %}</button>
+        <a class="tp-btn" href="{% url 'core:admin_profile' %}">{% t "admin.profil.vazgec" %}</a>
+      </div>
+      <p class="tp-hint">{% t "admin.profil.yeni_sifre_en_az_8" %}</p>
+    </form>
+  </section>
+</div>
+{% endblock %}
