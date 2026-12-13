@@ -1,4 +1,7 @@
-# FIXLAB — Teknik Servis Yönetim Sistemi
+# FIXLAB — Teknik Servis Yönetim Sistemi · 5. hafta
+
+> Bu branch projenin **5. hafta** sonundaki hâlidir. Her haftanın son hâli ayrı bir branch'te durur:
+> `1.hafta` → `2.hafta` → `3.hafta` → `4.hafta` → `5.hafta`.
 
 FIXLAB, elektronik cihaz tamir servisleri için web tabanlı bir yönetim sistemidir. Müşteri cihazını internetten kaydeder,
 servis süreci (teslim alma → arıza tespiti → onarım → kargo) tek yerden yürütülür; müşteri her aşamayı takip kodu ile izler.
@@ -27,6 +30,19 @@ Django 5 ile yazılmıştır; arayüz Türkçe ve İngilizcedir.
 **Herkes:** zil bildirimleri (tarayıcı bildirimi dahil), açık/koyu tema, TR/EN dil seçimi (bildirim ve e-postalar da kullanıcının seçtiği dilde gelir), e-posta ile şifre sıfırlama, giriş deneme sınırı (15 dakikada aynı hesaba 5 / aynı IP'den 20 hatalı deneme).
 
 **Bekleyen kayıt hatırlatması:** Onay, ödeme, cihazın servise gönderilmesi ya da teslim alınması 3 gün aynı aşamada beklerse müşteriye e-posta + bildirim, yöneticilere ve sorumlu teknisyene «gecikme» bildirimi gider. Ödemesi alınıp 3 gündür geri kargoya verilmeyen cihazda yalnızca personel uyarılır. Her bekleme için bir kez gönderilir; kontrol site kullanılırken saatte bir arka planda kendiliğinden yapılır (`python manage.py hatirlatma_gonder [--deneme]` ile elle de çalışır).
+
+## 5. haftada yapılanlar
+
+- **Raporlar** (`/panel/raporlar/`): aylık gelir ve tamamlanan iş, ortalama onarım süresi, teknisyen performansı; dönem seçimi ve CSV'ye aktarma.
+- **İletişim formu ve Mesajlar**: ziyaretçiler «Bize ulaşın» formundan yazar, yönetici panelden e-postayla cevaplar; saklama süresi dolan mesajlar silinir (KVKK).
+- **Elden ödeme**: serviste alınan ödemeyi kaydetme (tutar, nakit / POS / havale), yanlış girişi geri alma, elden teslim.
+- **Onarılamayan cihazın iadesi**: isteğe bağlı inceleme ücreti, kargoyla ya da elden iade; ücretsiz iade.
+- **Bekleyen kayıt hatırlatması**: 3 gün aynı aşamada bekleyen kayıtlarda müşteriye e-posta + bildirim, personele bildirim.
+- **Alıcının dilinde bildirim ve e-posta**: her kullanıcının seçtiği dil (TR/EN) hesabında saklanır.
+- **Giriş deneme sınırı**: kaba kuvvet şifre denemesine karşı hesap ve IP başına sınır.
+- Mantık ve tutarlılık düzeltmeleri (ödeme tutarı doğrulama, ödeme sonrası ücret/parça kilidi, atamada yarış durumu vb.).
+- `.env.example`, sabit sürümlü `requirements.txt` ve bu README eklendi.
+- Testler 474'ten 602'ye çıktı; son tam çalıştırmada 629 testin hepsi geçti.
 
 ## Öne çıkan teknik özellikler
 
