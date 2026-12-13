@@ -40,6 +40,10 @@ Django 5 ile yazılmıştır; arayüz Türkçe ve İngilizcedir.
 - **Bekleyen kayıt hatırlatması**: 3 gün aynı aşamada bekleyen kayıtlarda müşteriye e-posta + bildirim, personele bildirim.
 - **Alıcının dilinde bildirim ve e-posta**: her kullanıcının seçtiği dil (TR/EN) hesabında saklanır.
 - **Giriş deneme sınırı**: kaba kuvvet şifre denemesine karşı hesap ve IP başına sınır.
+- **LLM karşılaştırmasına iki model eklendi:** `qwen4:35b-a3b` (93.1 puanla birinci sıraya yerleşti) ve
+  `kimi-vl:a3b-instruct` (64.4, 5. sıra). Böylece karşılaştırılan model sayısı 5'ten 7'ye çıktı. Ölçütlere **halüsinasyon**
+  (uydurma bilgi oranı) ve **«hep aynı yanlış»** (tutarlı ama yanlış cevap) eklendi; tüm modellerin puanları bu ölçütlerle
+  yeniden hesaplandı. Ölçütlerden önceki sonuçlar `*_halusinasyon_oncesi.*` dosyalarında duruyor.
 - Mantık ve tutarlılık düzeltmeleri (ödeme tutarı doğrulama, ödeme sonrası ücret/parça kilidi, atamada yarış durumu vb.).
 - `.env.example`, sabit sürümlü `requirements.txt` ve bu README eklendi.
 - Testler 474'ten 602'ye çıktı; son tam çalıştırmada 629 testin hepsi geçti.
