@@ -1,6 +1,12 @@
-# FIXLAB — Teknik Servis Yönetim Sistemi
+# FIXLAB — Teknik Servis Yönetim Sistemi · 1. hafta
 
-Django tabanlı teknik servis yönetim sistemi. Bu aşamada şunlar hazırdır:
+> Bu branch projenin **1. hafta** sonundaki hâlidir. Her haftanın son hâli ayrı bir branch'te durur:
+> `1.hafta` → `2.hafta` → `3.hafta` → `4.hafta` → `5.hafta`.
+
+Django tabanlı teknik servis yönetim sistemi. İlk hafta projenin temeli kuruldu: veri modeli, personel hesapları,
+giriş ve güvenlik akışı.
+
+## 1. haftada yapılanlar
 
 - Tüm veritabanı modelleri (kullanıcı, cihaz, stok, izin, işlem kaydı)
 - Otomatik oluşturulan varsayılan admin
@@ -8,6 +14,9 @@ Django tabanlı teknik servis yönetim sistemi. Bu aşamada şunlar hazırdır:
 - İlk girişte **zorunlu şifre değiştirme** akışı (admin ve teknisyen için)
 - Panelde sol altta kullanıcı kartı (Profil / Çıkış Yap; profil sayfası henüz yazılmadı)
 - Giriş ve panel sayfalarında **Gizlilik** ve **Şartlar** (KVKK Aydınlatma Metni, Kullanım ve Güvenlik Şartları)
+- 18 otomatik test
+
+Henüz yok (sonraki haftalarda eklendi): müşteri portalı, cihaz kaydı ekranları, stok ekranları, bildirimler, LDAP/PostgreSQL.
 
 ## Varsayılan admin hesabı
 
@@ -52,7 +61,7 @@ Testleri çalıştırmak için: `python manage.py test`
 1. Gönderen Gmail hesabında **2 Adımlı Doğrulama**'yı açın: https://myaccount.google.com/security
 2. https://myaccount.google.com/apppasswords adresinden "FIXLAB" adıyla bir **Uygulama şifresi** oluşturun
    (16 karakter; Gmail hesap şifreniz değil).
-3. Proje klasöründe `.env.example` dosyasını `.env` olarak kopyalayıp doldurun:
+3. Proje klasöründe `.env` adlı bir dosya oluşturup şunları yazın:
    ```
    EMAIL_HOST_USER=sizin.adresiniz@gmail.com
    EMAIL_HOST_PASSWORD=abcd efgh ijkl mnop
@@ -102,7 +111,6 @@ otomatik kullanıcı adı/şifre/e-posta akışı çalışır.
 ```
 fixlab/
 ├── manage.py
-├── .env.example            Gmail e-posta ayarı örneği (.env olarak kopyalayın)
 ├── requirements.txt
 ├── config/                 settings.py, urls.py, wsgi.py, asgi.py
 ├── templates/403.html
@@ -118,7 +126,7 @@ fixlab/
     ├── signals.py          Giriş/çıkış/başarısız giriş logları
     ├── admin.py            Django admin kayıtları
     ├── context_processors.py  Kurum bilgileri (KVKK sayfaları)
-    ├── tests.py            Akış testleri (15 test)
+    ├── tests.py            Akış testleri (18 test)
     ├── templates/core/     login, force_password_change, staff_*, dashboard'lar, privacy, terms, e-posta
     └── static/core/css/    app.css (yeşil/gri kurumsal tema, harici bağımlılık yok)
 ```
