@@ -1,0 +1,156 @@
+{% extends "core/base_app.html" %}{% load dil fixlab_tags static %}
+{% block title %}{% t "admin.raporlar.baslik" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/newdevices.css' %}?v=4"><link rel="stylesheet" href="{% static 'core/css/reports.css' %}?v=1">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="rp">
+  <div class="rp-bellrow">{% include "core/_notify_bell.html" %}</div>
+  <div class="rp-head">
+    <div>
+      <h1>{% t "admin.raporlar.baslik" %}</h1>
+      <p>{% t "admin.raporlar.alt_baslik" baslangic=start_label bitis=end_label %}</p>
+    </div>
+  </div>
+
+  {# Süzgeç satırı: dönem seçimi tüm sayfayı (kartlar, grafikler, tablolar, indirmeler) kapsar #}
+  <div class="rp-filters">
+    <nav class="rp-periods" aria-label="{% t 'admin.raporlar.donem_sec' %}">
+      {% for value, label in periods %}
+      <a href="?donem={{ value }}"{% if value == report.period %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <details class="rp-export">
+      <summary>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        {% t "admin.raporlar.excel_aktar" %}
+      </summary>
+      <div class="rp-export-menu" role="list">
+        {% for kind, label in export_kinds %}
+        <a role="listitem" href="{% url 'core:admin_reports_export' kind %}?donem={{ report.period }}" download>{{ label }}</a>
+        {% endfor %}
+        <p class="rp-export-note">{% t "admin.raporlar.excel_not" %}</p>
+      </div>
+    </details>
+  </div>
+
+  {# Özet kartları #}
+  <div class="rp-stats">
+    <div class="rp-stat">
+      <div class="lbl">{% t "admin.raporlar.gelir" %}</div>
+      <div class="num">{{ summary.revenue|money }} ₺</div>
+      <div class="sub">{% if summary.online_revenue %}{% t "admin.raporlar.gelir_online" tutar=summary.online_revenue|money %}{% else %}{% t "admin.raporlar.gelir_alt" %}{% endif %}</div>
+    </div>
+    <div class="rp-stat">
+      <div class="lbl">{% t "admin.raporlar.tamamlanan_is" %}</div>
+      <div class="num">{{ summary.completed }}</div>
+      <div class="sub">{% t "admin.raporlar.tamamlanan_alt" %}</div>
+    </div>
+    <div class="rp-stat">
+      <div class="lbl">{% t "admin.raporlar.ort_onarim" %}</div>
+      <div class="num">{% if summary.avg_label %}{% t "admin.raporlar.gun" n=summary.avg_label %}{% else %}—{% endif %}</div>
+      <div class="sub">{% if summary.median_label %}{% t "admin.raporlar.medyan" n=summary.median_label adet=summary.measured %}{% else %}{% t "admin.raporlar.olcum_yok" %}{% endif %}</div>
+    </div>
+    <div class="rp-stat">
+      <div class="lbl">{% t "admin.raporlar.yeni_kayit" %}</div>
+      <div class="num">{{ summary.new }}</div>
+      <div class="sub">{% t "admin.raporlar.yeni_kayit_alt" %}</div>
+    </div>
+  </div>
+
+  {# Aylık grafikler: farklı ölçekteki iki ölçü iki ayrı grafikte (tek eksen) #}
+  <div class="rp-grid">
+    <section class="rp-card" aria-labelledby="rp-rev-title">
+      <h2 id="rp-rev-title">{% t "admin.raporlar.aylik_gelir" %}</h2>
+      <div class="rp-chart" role="img" aria-label="{% t 'admin.raporlar.aylik_gelir' %}">
+        <div class="rp-axis" aria-hidden="true">{% for v in revenue_ticks %}<span>{{ v|money }}</span>{% endfor %}</div>
+        <div class="rp-plot">
+          <div class="rp-grid-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="rp-cols">
+            {% for m in report.monthly %}
+            <div class="rp-col" tabindex="0" data-tip-title="{{ m.label }}" data-tip-value="{{ m.revenue|money }} ₺" data-tip-sub="{% t 'admin.raporlar.ipucu_is' n=m.completed %}" aria-label="{{ m.label }}: {{ m.revenue|money }} ₺">
+              <div class="rp-bar" style="height:{{ m.revenue_pct|stringformat:'.1f' }}%"></div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="rp-xlabels" aria-hidden="true">{% for m in report.monthly %}<span>{{ m.short }}<small>{{ m.year_mark|default_if_none:"" }}</small></span>{% endfor %}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rp-card" aria-labelledby="rp-done-title">
+      <h2 id="rp-done-title">{% t "admin.raporlar.aylik_tamamlanan" %}</h2>
+      <div class="rp-chart" role="img" aria-label="{% t 'admin.raporlar.aylik_tamamlanan' %}">
+        <div class="rp-axis" aria-hidden="true">{% for v in completed_ticks %}<span>{{ v }}</span>{% endfor %}</div>
+        <div class="rp-plot">
+          <div class="rp-grid-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="rp-cols">
+            {% for m in report.monthly %}
+            <div class="rp-col" tabindex="0" data-tip-title="{{ m.label }}" data-tip-value="{% t 'admin.raporlar.ipucu_is' n=m.completed %}" data-tip-sub="{% t 'admin.raporlar.ipucu_yeni' n=m.new %}" aria-label="{{ m.label }}: {% t 'admin.raporlar.ipucu_is' n=m.completed %}">
+              <div class="rp-bar" style="height:{{ m.completed_pct|stringformat:'.1f' }}%"></div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="rp-xlabels" aria-hidden="true">{% for m in report.monthly %}<span>{{ m.short }}<small>{{ m.year_mark|default_if_none:"" }}</small></span>{% endfor %}</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <details class="rp-card rp-tableview">
+    <summary>{% t "admin.raporlar.tablo_goster" %}</summary>
+    <div class="nd-scroll"><table class="nd-table rp-table">
+      <thead><tr><th>{% t "admin.raporlar.csv.ay" %}</th><th class="rp-num">{% t "admin.raporlar.csv.gelir" %}</th><th class="rp-num">{% t "admin.raporlar.csv.tamamlanan" %}</th><th class="rp-num">{% t "admin.raporlar.csv.yeni_kayit" %}</th></tr></thead>
+      <tbody>
+      {% for m in report.monthly %}
+        <tr><td>{{ m.label }}</td><td class="rp-num">{{ m.revenue|money }} ₺</td><td class="rp-num">{{ m.completed }}</td><td class="rp-num">{{ m.new }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </details>
+
+  {# Teknisyen performansı #}
+  <section class="rp-card rp-section" aria-labelledby="rp-tech-title">
+    <h2 id="rp-tech-title">{% t "admin.raporlar.teknisyen_performansi" %}</h2>
+    <p class="rp-card-sub">{% t "admin.raporlar.teknisyen_alt" %}</p>
+    {% if report.technicians %}
+    <div class="nd-scroll"><table class="nd-table rp-table">
+      <thead><tr>
+        <th>{% t "admin.raporlar.csv.teknisyen" %}</th>
+        <th class="rp-num">{% t "admin.raporlar.csv.tamamlanan" %}</th>
+        <th class="rp-num">{% t "admin.raporlar.csv.onarilamadi" %}</th>
+        <th class="rp-num">{% t "admin.raporlar.csv.acik_is" %}</th>
+        <th class="rp-num">{% t "admin.raporlar.ort_onarim_kisa" %}</th>
+        <th class="rp-num">{% t "admin.raporlar.csv.gelir" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for r in report.technicians %}
+        <tr>
+          <td>{{ r.name }}{% if not r.active %} <span class="rp-tag">{% t "admin.raporlar.csv.pasif" %}</span>{% endif %}</td>
+          <td class="rp-num"><b>{{ r.completed }}</b></td>
+          <td class="rp-num">{{ r.unrepairable }}</td>
+          <td class="rp-num">{{ r.open }}</td>
+          <td class="rp-num">{% if r.avg_label %}{% t "admin.raporlar.gun" n=r.avg_label %}{% else %}—{% endif %}</td>
+          <td class="rp-num">{{ r.revenue|money }} ₺</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <p class="rp-empty">{% t "admin.raporlar.teknisyen_yok" %}</p>
+    {% endif %}
+  </section>
+
+  <details class="rp-help">
+    <summary>{% t "admin.raporlar.nasil_hesaplanir" %}</summary>
+    <ul>
+      <li>{% t "admin.raporlar.tanim.tamamlanan" %}</li>
+      <li>{% t "admin.raporlar.tanim.gelir" %}</li>
+      <li>{% t "admin.raporlar.tanim.sure" %}</li>
+      <li>{% t "admin.raporlar.tanim.acik" %}</li>
+    </ul>
+  </details>
+
+  <div class="rp-tip" id="rp-tip" role="tooltip" hidden><b class="rp-tip-value"></b><span class="rp-tip-title"></span><small class="rp-tip-sub"></small></div>
+</div>
+<script src="{% static 'core/js/reports.js' %}?v=1" defer></script>
+{% endblock %}

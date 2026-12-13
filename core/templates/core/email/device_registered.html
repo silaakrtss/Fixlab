@@ -1,0 +1,14 @@
+{% load dil %}<div style="font-family:Segoe UI,Arial,sans-serif;color:#1b2421;max-width:520px">
+<h2 style="color:#0b7a75;margin:0 0 12px">{% t "eposta.kayit.html_baslik" %}</h2>
+<p>{% t "eposta.kayit.html_giris" ad=name %}</p>
+<p style="font-family:Consolas,monospace;font-size:28px;letter-spacing:3px;font-weight:700;background:#e6f2f1;color:#0b7a75;display:inline-block;padding:12px 22px;border-radius:10px;margin:4px 0 12px">{{ tracking_id }}</p>
+<table style="border-collapse:collapse;font-size:14px;margin:0 0 14px">
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.ortak.cihaz" %}</td><td><b>{{ device_label }}</b></td></tr>
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.ortak.ariza" %}</td><td>{{ issue_title }}</td></tr>
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.ortak.durum" %}</td><td>{{ status_label }}</td></tr>
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.kayit.teslim_yontemi" %}</td><td>{% if is_cargo %}{% t "eposta.kayit.kargo" %}{% else %}{% t "eposta.kayit.elden" %}{% endif %}</td></tr>
+</table>
+<p><b>{% t "eposta.kayit.sonraki_adim" %}</b> {% if is_cargo %}{% t "eposta.kayit.sonraki_kargo" %}{% else %}{% t "eposta.kayit.sonraki_elden" %}{% endif %}</p>
+<p>{% t_html "eposta.kayit.takip_html" %}</p>
+<p><a href="{{ login_url }}" style="display:inline-block;background:#0b7a75;color:#fff;text-decoration:none;font-weight:600;padding:10px 20px;border-radius:8px">{% t "eposta.ortak.musteri_girisi" %}</a></p>
+<p style="color:#6b7773;font-size:13px">{% t "eposta.kayit.html_alt" %}</p></div>

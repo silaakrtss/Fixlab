@@ -1,0 +1,50 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static fixlab_tags %}
+{% block title %}{% t "stok.liste.stok_depo" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/stock.css' %}?v=1">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="st">
+  <div class="st-head">
+    <div><h1>{% t "stok.liste.stok_depo" %}</h1><p>{% t "stok.liste.parca_stogu_ve_kritik_seviyeler" %}</p></div>
+    <div class="st-actions">
+      <a class="st-btn st-btn-primary" href="{% url 'core:stock_create' %}">{% t "stok.liste.yeni_parca" %}</a>
+      {% include "core/_notify_bell.html" %}
+    </div>
+  </div>
+
+  <div class="st-stats">
+    <div class="st-stat"><div class="lbl">{% t "stok.liste.parca_cesidi" %}</div><div class="num">{{ part_count }}</div><div class="sub">{% t "stok.liste.kayitli_toplam" %}</div></div>
+    <div class="st-stat"><div class="lbl">{% t "stok.liste.kritik_stok" %}</div><div class="num">{{ critical_count }}</div><div class="sub">{% t "stok.liste.minimum_seviyenin_altinda" %}</div></div>
+    <div class="st-stat"><div class="lbl">{% t "stok.liste.bu_hafta_stok_girisi" %}</div><div class="num">{{ week_in }}</div><div class="sub">{% t "stok.liste.adet" %}</div></div>
+  </div>
+
+  <div class="st-filter">
+    <label class="sr-only" for="st-search">{% t "stok.liste.parca_ara" %}</label>
+    <input id="st-search" type="search" placeholder="{% t 'stok.liste.stok_kodu_veya_parca_adi' %}" autocomplete="off">
+    <button type="button" class="st-btn st-btn-ghost" id="st-crit" aria-pressed="false">{% t "stok.liste.sadece_kritik_olanlar" %}</button>
+  </div>
+
+  <div class="st-card">
+    <div class="table-wrap"><table class="st-table" id="st-table">
+      <thead><tr><th>{% t "stok.liste.stok_kodu" %}</th><th>{% t "stok.liste.parca" %}</th><th>{% t "stok.liste.adet" %}</th><th>{% t "stok.liste.min_seviye" %}</th><th>{% t "stok.liste.birim_fiyat" %}</th><th>{% t "stok.liste.durum" %}</th><th></th><th></th></tr></thead>
+      <tbody>
+      {% for p in parts %}
+        <tr data-search="{{ p.code }} {{ p.name }}" data-critical="{% if p.is_critical %}1{% else %}0{% endif %}">
+          <td class="code">{{ p.code }}</td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.quantity }}</td>
+          <td>{{ p.critical_level }}</td>
+          <td>{{ p.unit_price|money }} ₺</td>
+          <td>{% if p.is_critical %}<span class="st-pill st-pill-bad">{% t "stok.liste.kritik" %}</span>{% else %}<span class="st-pill st-pill-ok">{% t "stok.liste.yeterli" %}</span>{% endif %}</td>
+          <td class="lnk"><a href="{% url 'core:stock_detail' p.pk %}">{% t "stok.liste.parca_detay_ve_stok_giris" %}</a></td>
+          <td class="del"><form method="post" action="{% url 'core:stock_delete' p.pk %}" onsubmit="return confirm('{% t_js "stok.liste.js_sil_onay" %}'.replace('{ad}','{{ p.name|escapejs }}'))">{% csrf_token %}<button type="submit" class="st-del" aria-label="{% t 'stok.liste.parcasini_sil' name=p.name %}">{% t "stok.liste.sil" %}</button></form></td>
+        </tr>
+      {% endfor %}
+        <tr class="st-none" id="st-none" {% if parts %}hidden{% endif %}><td colspan="8">{% if parts %}{% t "stok.liste.aramanizla_eslesen_parca_yok" %}{% else %}{% t "stok.liste.henuz_parca_yok_yeni_parca" %}{% endif %}</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+<script src="{% static 'core/js/stock.js' %}?v=1" defer></script>
+{% endblock %}

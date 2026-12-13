@@ -1,0 +1,1 @@
+{% load dil %}<nav class="dil-sec" aria-label="{% t 'dil.secim' %}">{% for kod, ad in diller.items %}<a href="{% url 'core:dil_degistir' kod %}?next={{ request.get_full_path|urlencode }}" lang="{{ kod }}" hreflang="{{ kod }}" title="{{ ad }}"{% if kod == dil %} class="is-active" aria-current="true"{% endif %}>{{ kod|upper }}</a>{% endfor %}</nav>

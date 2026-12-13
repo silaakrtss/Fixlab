@@ -1,0 +1,90 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "personel.liste.personel_yonetimi" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/personnel.css' %}?v=4">{% block modal_head %}{% endblock %}{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="pm">
+  <div class="pm-head">
+    <div><h1>{% t "personel.liste.personel_yonetimi" %}</h1><p>{% t "personel.liste.teknisyen_hesaplari_is_yuku_ve" %}</p></div>
+    <div class="pm-actions">
+      <a class="pm-btn pm-btn-primary" href="{% url 'core:staff_create' %}">{% t "personel.liste.yeni_teknisyen" %}</a>
+      {% include "core/_notify_bell.html" %}
+    </div>
+  </div>
+
+  <section class="pm-card" aria-label="{% t 'personel.liste.teknisyenler' %}">
+    {% if rows %}
+    <div class="pm-scroll"><table class="pm-table">
+      <thead><tr><th>{% t "personel.liste.ad_soyad" %}</th><th>{% t "personel.liste.e_posta" %}</th><th>{% t "personel.liste.telefon" %}</th><th>{% t "personel.liste.acik_is" %}</th><th>{% t "personel.liste.tamamlanan" %}</th><th>{% t "personel.liste.durum" %}</th><th>{% t "personel.liste.izin" %}</th><th><span class="sr-only">{% t "personel.liste.islemler" %}</span></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="pm-name"><span class="pm-name-row"><span>{{ r.tech.display_name }}</span><a class="pm-viewas" href="{% url 'core:viewas_dashboard' r.tech.pk %}" data-staff-id="{{ r.tech.pk }}" title="{% t 'personel.liste.panelini_salt_okunur_goruntule' display_name=r.tech.display_name %}">{% t "personel.liste.personel_olarak_goruntule" %}</a></span></td>
+          <td>{{ r.tech.email|default:"—" }}</td>
+          <td>{{ r.tech.phone|default:"—" }}</td>
+          <td>{{ r.open_jobs }}</td>
+          <td>{{ r.done_jobs }}</td>
+          <td><span class="pm-pill pm-pill-{{ r.state }}">{{ r.state_label }}</span></td>
+          <td class="pm-leave">{% if r.leave_text %}{{ r.leave_text }}{% else %}<span class="pm-dash">—</span>{% endif %}</td>
+          <td class="pm-ops">
+            {% if r.tech.is_active %}
+              <a class="pm-link" href="{% url 'core:staff_leave_create' r.tech.pk %}">{% t "personel.liste.izin_ver" %}</a>
+            {% else %}
+              <form method="post" action="{% url 'core:staff_toggle' r.tech.pk %}">{% csrf_token %}<button class="pm-link" type="submit">{% t "personel.liste.aktiflestir" %}</button></form>
+            {% endif %}
+            <form method="post" action="{% url 'core:staff_delete' r.tech.pk %}" data-name="{{ r.tech.display_name }}" class="pm-delete">{% csrf_token %}<button class="pm-link" type="submit">{% t "personel.liste.sil" %}</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <p class="pm-empty">{% t "personel.liste.henuz_teknisyen_yok_yeni_teknisyen" %}</p>
+    {% endif %}
+  </section>
+
+  <section class="pm-card pm-calendar" aria-labelledby="pm-cal-title">
+    <div class="pm-card-head"><h2 id="pm-cal-title">{% t "personel.liste.izin_takvimi" %}</h2><span>{% t "personel.liste.devam_eden_ve_planli_izinler" %}</span></div>
+    {% if leaves %}
+    <div class="pm-scroll"><table class="pm-table">
+      <thead><tr><th>{% t "personel.liste.teknisyen" %}</th><th>{% t "personel.liste.izin_turu" %}</th><th>{% t "personel.liste.tarih_araligi" %}</th><th>{% t "personel.liste.sure" %}</th><th>{% t "personel.liste.durum" %}</th><th><span class="sr-only">{% t "personel.liste.islemler" %}</span></th></tr></thead>
+      <tbody>
+      {% for l in leaves %}
+        <tr>
+          <td class="pm-name">{{ l.technician.display_name }}</td>
+          <td>{{ l.get_leave_type_display }}</td>
+          <td>{{ l.span }}</td>
+          <td>{% t "personel.liste.is_gunu" workdays=l.workdays %}</td>
+          <td>{% if l.ongoing %}<span class="pm-pill pm-pill-leave">{% t "personel.liste.devam_ediyor" %}</span>{% else %}<span class="pm-pill pm-pill-plan">{% t "personel.liste.planlandi" %}</span>{% endif %}</td>
+          <td class="pm-ops">
+            <a class="pm-link" href="{% url 'core:staff_leave_edit' l.pk %}">{% t "personel.liste.duzenle" %}</a>
+            <form method="post" action="{% url 'core:staff_leave_cancel' l.pk %}" class="pm-cancel" data-name="{{ l.technician.display_name }}">{% csrf_token %}<button class="pm-link pm-link-danger" type="submit">{% t "personel.liste.iptal_et" %}</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <p class="pm-empty">{% t "personel.liste.devam_eden_veya_planli_izin" %}</p>
+    {% endif %}
+  </section>
+
+  <p class="pm-note">{% t "personel.liste.silmek_yerine_pasife_alinan_teknisyenler" %}</p>
+</div>
+{% block modal %}{% endblock %}
+<script>
+(function(){
+  document.querySelectorAll('.pm-delete').forEach(function(f){
+    f.addEventListener('submit',function(e){
+      if(!confirm('{% t_js "personel.liste.js_sil_onay" %}'.replace('{ad}',f.dataset.name))){e.preventDefault();}
+    });
+  });
+  document.querySelectorAll('.pm-cancel').forEach(function(f){
+    f.addEventListener('submit',function(e){
+      if(!confirm('{% t_js "personel.liste.js_izin_iptal_onay" %}'.replace('{ad}',f.dataset.name))){e.preventDefault();}
+    });
+  });
+})();
+</script>
+{% endblock %}

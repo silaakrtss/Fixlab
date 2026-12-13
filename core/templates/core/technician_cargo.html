@@ -1,0 +1,97 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "teknisyen.kargolanacaklar.kargolanacak_urunler" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/technician.css' %}?v=5"><link rel="stylesheet" href="{% static 'core/css/newdevices.css' %}?v=4"><link rel="stylesheet" href="{% static 'core/css/cargo_queue.css' %}?v=1"><link rel="stylesheet" href="{% static 'core/css/tech_cargo.css' %}?v=1">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="tech cq tc">
+  <div class="tech-head">
+    <div><h1>{% t "teknisyen.kargolanacaklar.kargolanacak_urunler" %}</h1><p>{% t "teknisyen.kargolanacaklar.onarimi_tamamlanan_ve_odemesi_alinan" %}</p></div>
+    {% if viewas %}{% include "core/_viewas_tools.html" %}{% else %}{% include "core/_notify_bell.html" %}{% endif %}
+  </div>
+  {% if messages %}<ul class="td-msgs">{% for m in messages %}<li class="td-msg td-msg-{{ m.level_tag }}" role="status">{{ m }}</li>{% endfor %}</ul>{% endif %}
+
+  {% if notice %}
+  <div class="cq-notice" role="status">
+    <span class="cq-pill cq-pill-ok">{% t "teknisyen.kargolanacaklar.odeme_alindi" %}</span>
+    <div class="cq-notice-txt">
+      <strong>{% t "teknisyen.kargolanacaklar.icin" tracking_id=notice.device.tracking_id title=notice.device.title %} {% if notice.amount %}{{ notice.amount }} {% endif %}{% t "teknisyen.kargolanacaklar.odeme_alindi_2" %}</strong>
+      <p>{% t "teknisyen.kargolanacaklar.cihaz_kargolanmayi_bekliyor_bildirim_yon" ago=notice.ago|capfirst %}</p>
+    </div>
+    {% if not viewas %}<a class="tc-btn" href="?cihaz={{ notice.device.tracking_id }}#kargo-form">{% t "teknisyen.kargolanacaklar.kargo_bilgisi_gir" %}</a>{% endif %}
+  </div>
+  {% endif %}
+
+  <div class="cq-stats">
+    <div class="cq-stat"><span>{% t "teknisyen.kargolanacaklar.kargolanacak" %}</span><b>{{ paid_devices|length }}</b><small>{% t "teknisyen.kargolanacaklar.odemesi_alinmis_cihaz" %}</small></div>
+    <div class="cq-stat"><span>{% t "teknisyen.kargolanacaklar.bugun_kargolanan" %}</span><b>{{ shipped_today }}</b><small>{% t "teknisyen.kargolanacaklar.musteriye_gonderildi" %}</small></div>
+    <div class="cq-stat"><span>{% t "teknisyen.kargolanacaklar.odeme_bekleyen" %}</span><b>{{ unpaid_devices|length }}</b><small>{% t "teknisyen.kargolanacaklar.odeme_alinana_kadar_kargolanamaz" %}</small></div>
+  </div>
+
+  <section class="nd-card cq-card" aria-labelledby="tc-list-title">
+    <div class="cq-card-head"><h2 id="tc-list-title">{% t "teknisyen.kargolanacaklar.kargolanacak_urunler" %}</h2><span class="tc-count">{% t "teknisyen.kargolanacaklar.urun" paid_devices=paid_devices|length %}</span></div>
+    {% if paid_devices %}
+    <div class="nd-scroll"><table class="nd-table tc-table">
+      <thead><tr><th>{% t "teknisyen.kargolanacaklar.takip_kodu" %}</th><th>{% t "teknisyen.kargolanacaklar.cihaz" %}</th><th>{% t "teknisyen.kargolanacaklar.musteri" %}</th><th>{% t "teknisyen.kargolanacaklar.teslimat_adresi" %}</th><th>{% t "teknisyen.kargolanacaklar.odeme" %}</th><th>{% t "teknisyen.kargolanacaklar.hazir_olma" %}</th><th><span class="sr-only">{% t "teknisyen.kargolanacaklar.islem" %}</span></th></tr></thead>
+      <tbody>
+      {% for d in paid_devices %}
+        <tr{% if selected and d.pk == selected.pk %} class="is-selected"{% endif %}>
+          <td class="nd-code">{{ d.tracking_id }}</td>
+          <td>{{ d.brand }} {{ d.model }}</td>
+          <td>{{ d.customer_name }}</td>
+          <td>{{ d.place_label|varsayilan_t:"ortak.adres_belirtilmedi" }}</td>
+          <td>{% if d.status == 'unrepairable' %}<span class="cq-pill cq-pill-wait">{% t "teknisyen.kargolanacaklar.onarilamadi_iade" %}</span> {% endif %}{% if d.is_paid %}<span class="cq-pill cq-pill-ok">{% t "teknisyen.kargolanacaklar.odeme_alindi" %}</span>{% elif d.status == 'unrepairable' %}<span class="cq-pill cq-pill-ok">{% t "teknisyen.kargolanacaklar.ucretsiz_iade" %}</span>{% endif %}</td>
+          <td class="nd-date">{{ d.ready_label }}</td>
+          <td class="nd-op">{% if viewas %}<a class="tc-btn tc-btn-sm" href="{% url 'core:viewas_device' viewas.pk d.tracking_id %}">{% t "teknisyen.kargolanacaklar.detay" %}</a>{% else %}<a class="tc-btn tc-btn-sm" href="?cihaz={{ d.tracking_id }}#kargo-form">{% t "teknisyen.kargolanacaklar.kargoya_ver" %}</a>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <p class="nd-empty">{% t "teknisyen.kargolanacaklar.su_anda_kargolanacak_urun_yok" %}</p>
+    {% endif %}
+  </section>
+
+  <div class="tc-bottom">
+    <section class="nd-card cq-box" aria-labelledby="tc-unpaid-title">
+      <div class="cq-box-head"><h2 id="tc-unpaid-title">{% t "teknisyen.kargolanacaklar.odeme_bekleyen_cihazlar_henuz_kargolanam" %}</h2></div>
+      {% for d in unpaid_devices %}
+      <div class="cq-unpaid">
+        <div class="cq-unpaid-txt"><b>{{ d.brand }} {{ d.model }}</b><small>{% if d.status == 'unrepairable' %}{% t "teknisyen.kargolanacaklar.onarilamadi_ucret_bekleniyor" tracking_id=d.tracking_id %}{% else %}{% t "teknisyen.kargolanacaklar.onarim_tamamlandi_odeme_bekleniyor" tracking_id=d.tracking_id %}{% endif %}</small></div>
+        <span class="cq-pill cq-pill-wait">{% t "teknisyen.kargolanacaklar.odeme_bekleniyor" %}</span>
+        <button type="button" class="tc-btn tc-btn-sm" disabled title="{% t 'teknisyen.kargolanacaklar.odeme_alinana_kadar_kargolanamaz' %}">{% t "teknisyen.kargolanacaklar.kargoya_ver" %}</button>
+      </div>
+      {% empty %}
+      <p class="cq-muted">{% t "teknisyen.kargolanacaklar.odeme_bekleyen_cihaz_yok" %}</p>
+      {% endfor %}
+      <p class="cq-muted cq-note">{% t "teknisyen.kargolanacaklar.odeme_alindiginda_cihaz_otomatik_olarak" %}</p>
+    </section>
+
+    <section class="nd-card cq-box tc-form" id="kargo-form" aria-labelledby="tc-form-title">
+      {% if selected %}
+      <h2 id="tc-form-title">{% t "teknisyen.kargolanacaklar.kargo_bilgisi" tracking_id=selected.tracking_id %}</h2>
+      <p class="tc-sel">{{ selected.brand }} {{ selected.model }} · {{ selected.customer_name }}{% if selected.place_label %} · {{ selected.place_label }}{% endif %}</p>
+      {% if viewas %}
+      <p class="cq-muted">{% t "teknisyen.kargolanacaklar.goruntuleme_modu_kargo_bilgisi_girilemez" %}</p>
+      {% else %}
+      <form method="post" action="{% url 'core:technician_cargo_ship' selected.tracking_id %}">{% csrf_token %}
+        <div class="td-field"><label for="tc-company">{% t "teknisyen.kargolanacaklar.kargo_firmasi" %}</label>
+          <select id="tc-company" name="cargo_company" required>
+            <option value="">{% t "teknisyen.kargolanacaklar.secin" %}</option>
+            {% for c in cargo_companies %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+          </select></div>
+        <div class="td-field"><label for="tc-track">{% t "teknisyen.kargolanacaklar.kargo_takip_numarasi" %} <span class="tc-opt">{% t "teknisyen.kargolanacaklar.istege_bagli" %}</span></label>
+          <input type="text" id="tc-track" name="cargo_tracking_code" maxlength="60" autocomplete="off" placeholder="{% t 'teknisyen.kargolanacaklar.orn_ptt_2048_5512' %}"></div>
+        <button type="submit" class="tc-btn tc-btn-block">{% t "teknisyen.kargolanacaklar.kargoya_verildi_olarak_isaretle" %}</button>
+        <p class="cq-muted tc-hint">{% t "teknisyen.kargolanacaklar.isaretlediginizde_musteriye_ve_yoneticiy" %}</p>
+      </form>
+      {% endif %}
+      {% else %}
+      <h2 id="tc-form-title">{% t "teknisyen.kargolanacaklar.kargo_bilgisi_2" %}</h2>
+      <p class="cq-muted">{% t "teknisyen.kargolanacaklar.kargolanacak_urun_secildiginde_kargo_fir" %}</p>
+      {% endif %}
+    </section>
+  </div>
+  {% if viewas %}{% include "core/_viewas_note.html" %}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% load dil %}{% autoescape off %}{% t "eposta.ortak.merhaba" ad=name %}
+
+{% if reminder %}{% t "eposta.hatirlatma.metin" kod=tracking_id baslik=title %}{% else %}{% t "eposta.durum.metin" kod=tracking_id baslik=title %}{% endif %}
+
+{% t "eposta.ortak.cihaz" %}: {{ device_label }}
+{% if issue_title %}{% t "eposta.ortak.ariza" %}: {{ issue_title }}
+{% endif %}{% if old_status_label %}{% t "eposta.durum.onceki" %}: {{ old_status_label }}
+{% endif %}{% if reminder %}{% t "eposta.hatirlatma.durum" %}{% else %}{% t "eposta.durum.yeni" %}{% endif %}: {{ status_label }}
+{% for line in lines %}
+- {{ line }}{% endfor %}
+
+{{ action_label }}: {{ action_url }}
+
+{% t "eposta.durum.alt" %}
+{% t "eposta.ortak.otomatik" %}
+
+{% t "eposta.ortak.imza" %}
+{% endautoescape %}

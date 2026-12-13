@@ -1,0 +1,18 @@
+{% load dil %}{% autoescape off %}{% t "eposta.ortak.merhaba" ad=name %}
+
+{% if unrepaired %}{% t "eposta.geri_kargo.giris_onarilamadi" %}{% else %}{% t "eposta.geri_kargo.giris_onarildi" %}{% endif %}
+
+{% t "eposta.ortak.servis_kaydi" %}: {{ tracking_id }}
+{% t "eposta.ortak.cihaz" %}: {{ device_label }}
+{% if return_code %}{% t "eposta.geri_kargo.kargo_kodu" %}: {{ return_code }}
+{% endif %}{% if cargo_company %}{% t "eposta.geri_kargo.kargo_firmasi" %}: {{ cargo_company }}
+{% endif %}{% if cargo_tracking %}{% t "eposta.geri_kargo.takip_no" %}: {{ cargo_tracking }}
+{% endif %}{% if address %}{% t "eposta.geri_kargo.adres" %}: {% if recipient %}{{ recipient }}, {% endif %}{{ address }}
+{% endif %}
+{% t "eposta.geri_kargo.onay" %}
+{{ confirm_url }}
+
+{% t "eposta.geri_kargo.uyari" %}
+
+{% t "eposta.ortak.imza" %}
+{% endautoescape %}

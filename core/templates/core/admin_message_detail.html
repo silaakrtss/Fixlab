@@ -1,0 +1,91 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "iletisim.admin.mesaj_basligi" ad=m.name %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/admin_messages.css' %}?v=3">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="am">
+  <div class="am-bellrow">{% include "core/_notify_bell.html" %}</div>
+  <a class="am-back" href="{% url 'core:admin_messages' %}">‹ {% t "iletisim.admin.listeye_don" %}</a>
+
+  <div class="am-detail">
+    <section class="am-card">
+      <div class="am-card-head">
+        <h1>{{ m.name }}</h1>
+        <span class="am-status am-status-{{ m.status }}">{{ m.get_status_display }}</span>
+      </div>
+      <dl class="am-meta">
+        <div><dt>{% t "iletisim.form.eposta" %}</dt><dd><a href="mailto:{{ m.email }}">{{ m.email }}</a></dd></div>
+        <div><dt>{% t "iletisim.form.telefon" %}</dt><dd>{{ m.phone|default:"–" }}</dd></div>
+        <div><dt>{% t "iletisim.form.konu" %}</dt><dd>{{ m.get_subject_display }}</dd></div>
+        <div><dt>{% t "iletisim.admin.gonderilme" %}</dt><dd><time datetime="{{ m.created_at|date:'c' }}">{{ date_label }}</time></dd></div>
+        <div><dt>{% t "iletisim.admin.musteri_durumu" %}</dt><dd>
+          {% if m.sent_logged_in %}<span class="am-tag am-tag-cust">{% t "iletisim.admin.girisli_musteri" %}</span>
+          {% elif m.is_customer %}<span class="am-tag am-tag-cust">{% t "iletisim.admin.eposta_eslesti" %}</span>
+          {% else %}<span class="am-tag">{% t "iletisim.admin.musteri_degil" %}</span>{% endif %}</dd></div>
+        <div><dt>{% t "iletisim.admin.cevap_dili" %}</dt><dd>{% if reply_language == 'en' %}English{% else %}Türkçe{% endif %}</dd></div>
+      </dl>
+      {% if not m.is_customer and m.subject == 'cihaz' %}<p class="am-warn" role="note">{% t "iletisim.admin.uyari_musteri_degil" %}</p>{% endif %}
+      <div class="am-message">{{ m.message|linebreaksbr }}</div>
+
+      <details class="am-legal">
+        <summary>{% t "iletisim.admin.hukuki_iz" %}</summary>
+        <dl class="am-meta">
+          <div><dt>{% t "iletisim.admin.ip" %}</dt><dd>{{ m.ip_address|default:"–" }}{% if m.ip_port %} : {{ m.ip_port }}{% endif %}</dd></div>
+          <div><dt>{% t "iletisim.admin.zaman_damgasi" %}</dt><dd>{{ m.created_at|date:"c" }}</dd></div>
+          <div><dt>{% t "iletisim.admin.tarayici" %}</dt><dd>{{ m.user_agent|default:"–" }}</dd></div>
+          <div><dt>{% t "iletisim.admin.geldigi_sayfa" %}</dt><dd>{{ m.referer|default:"–" }}</dd></div>
+          <div><dt>{% t "iletisim.admin.tarayici_dili" %}</dt><dd>{{ m.accept_language|default:"–" }}</dd></div>
+          <div><dt>{% t "iletisim.admin.onay" %}</dt><dd>{% if m.consent_at %}{% t "iletisim.admin.onay_detay" surum=m.consent_version %} · {{ m.consent_at|date:"c" }}{% else %}–{% endif %}</dd></div>
+        </dl>
+      </details>
+    </section>
+
+    {% if replies %}
+    <section class="am-card">
+      <h2>{% t "iletisim.admin.gonderilen_cevaplar" %}</h2>
+      {% for r in replies %}
+      <article class="am-reply">
+        <header><strong>{{ r.admin_name }}</strong> → {{ r.sent_to }} · <time datetime="{{ r.sent_at|date:'c' }}">{{ r.sent_at|date:"d.m.Y H:i" }}</time></header>
+        <div class="am-reply-body">{{ r.body|linebreaksbr }}</div>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if m.status == 'closed' %}
+    <section class="am-card am-closed">
+      <p>{% t "iletisim.admin.kapali" %}</p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="islem" value="yeniden_ac"><button class="am-btn am-btn-ghost" type="submit">{% t "iletisim.admin.yeniden_ac" %}</button></form>
+    </section>
+    {% else %}
+    <section class="am-card" aria-labelledby="am-reply-title">
+      <h2 id="am-reply-title">{% t "iletisim.admin.cevapla" %}</h2>
+      <p class="am-sub">{% t "iletisim.admin.cevap_aciklama" eposta=m.email %}</p>
+      {% if error %}<div class="am-error" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" id="am-reply-form">
+        {% csrf_token %}
+        <input type="hidden" name="islem" value="gonder">
+        <label class="am-label" for="am-template">{% t "iletisim.admin.hazir_cevap" %}</label>
+        <select id="am-template" name="sablon">
+          {% for h in templates %}<option value="{{ h.anahtar }}"{% if h.anahtar == selected %} selected{% endif %}>{{ h.ad }}{% if h.anahtar == suggested %} — {% t "iletisim.admin.onerilen" %}{% endif %}</option>{% endfor %}
+        </select>
+        <div class="am-chips" role="group" aria-label="{% t 'iletisim.admin.otomatik_alanlar' %}">
+          <span class="am-chips-title">{% t "iletisim.admin.otomatik_alanlar" %}</span>
+          {% for label, value in placeholders %}<button type="button" class="am-chip" data-value="{{ value }}" title="{{ value }}">{{ label }}</button>{% endfor %}
+        </div>
+        <label class="am-label" for="am-text">{% t "iletisim.admin.cevap_metni" %}</label>
+        <textarea id="am-text" name="metin" rows="14" maxlength="5000" required data-confirm="{% t 'iletisim.admin.sablon_degisim_onay' %}">{{ text }}</textarea>
+        <p class="am-hint">{% t "iletisim.admin.metin_ipucu" %}</p>
+        <div class="am-actions">
+          <button class="am-btn" type="submit">{% t "iletisim.admin.gonder" %}</button>
+        </div>
+      </form>
+      <form method="post" class="am-close-form">{% csrf_token %}<input type="hidden" name="islem" value="kapat"><button class="am-btn am-btn-ghost" type="submit">{% t "iletisim.admin.cevapsiz_kapat" %}</button></form>
+      {{ templates|json_script:"am-templates" }}
+    </section>
+    {% endif %}
+  </div>
+</div>
+<script src="{% static 'core/js/admin_messages.js' %}?v=2" defer></script>
+{% endblock %}

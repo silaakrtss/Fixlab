@@ -1,0 +1,22 @@
+# Sürümler sabittir (pip freeze, 2026-12-12; Python 3.12 + Windows'ta test edildi).
+# Güncellemek için: paketi yükseltin, "python manage.py test core" geçince buradaki sürümü değiştirin.
+
+Django==5.2.18
+# PostgreSQL sürücüsü (Django 5 ile uyumlu, hazır derlenmiş paket)
+psycopg[binary]==3.3.6
+# LDAP istemcisi (saf Python; Windows/Linux/macOS'ta derleme gerektirmez)
+ldap3==2.9.1
+requests==2.34.2
+pillow==13.0.0
+
+# --- Yukarıdaki paketlerin bağımlılıkları (aynı kurulumu tekrar elde etmek için sabit) ---
+asgiref==3.13.0
+sqlparse==0.6.1
+tzdata==2026.6
+typing_extensions==4.16.0
+psycopg-binary==3.3.6
+pyasn1==0.6.5
+certifi==2026.10.23
+charset-normalizer==3.5.2
+idna==3.20
+urllib3==2.8.0

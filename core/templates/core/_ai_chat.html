@@ -1,0 +1,42 @@
+{% load static dil %}
+{# ---- Yapay zekâ arıza asistanı (sohbet). mod: "ana" (müşteri ana sayfası) | "form" (cihaz kaydı sayfası) ---- #}
+{# Formların DIŞINDA durmalı: sohbette Enter'a basmak cihaz kaydı formunu göndermesin. #}
+<link rel="stylesheet" href="{% static 'core/css/ai_chat.css' %}?v=2">
+<div class="ai-teaser" id="ai-teaser" role="status" hidden>
+  <button type="button" class="ai-teaser-x" id="ai-teaser-x" aria-label="{% t 'yapay_zeka.sohbet.kapat' %}">×</button>
+  <b>{% t "yapay_zeka.sohbet.kayit_olusturmadan_once_birlikte_cozelim" %}</b>
+  <span>{% t "yapay_zeka.sohbet.arizanizi_yazin_yapay_zeka_asistanimiz" %}</span>
+</div>
+<button type="button" id="ai-fab" class="ai-fab" aria-controls="ai-chat" aria-expanded="false">
+  <span class="ai-fab-ico" aria-hidden="true">🤖</span><span class="ai-fab-txt">{% t "yapay_zeka.sohbet.ariza_asistani" %}</span><span class="ai-fab-tag">{% t "yapay_zeka.sohbet.ai" %}</span>
+</button>
+<section id="ai-chat" class="ai-chat" aria-label="{% t 'yapay_zeka.sohbet.ariza_asistani_2' %}" hidden data-mod="{{ mod|default:'form' }}"
+         data-analiz-url="{% url 'core:customer_ai_analyze' %}" data-sohbet-url="{% url 'core:customer_ai_chat' %}"
+         data-home-url="{% url 'core:customer_home' %}" data-kayit-url="{% url 'core:customer_device_create' %}">
+  <header class="ai-head">
+    <span class="ai-avatar" aria-hidden="true">🤖</span>
+    <div><b>{% t "yapay_zeka.sohbet.ariza_asistani" %}</b><small>{% t "yapay_zeka.sohbet.fotograflarinizi_da_inceler_kisisel_bilg" %}</small></div>
+    <button type="button" class="ai-x" id="ai-close" aria-label="{% t 'yapay_zeka.sohbet.kapat' %}">×</button>
+  </header>
+  <div class="ai-msgs" id="ai-msgs" aria-live="polite">
+    {% if mod == "ana" %}
+    <div class="ai-msg ai-bot">{% t "yapay_zeka.sohbet.merhaba_cihazinizda_ne_sorun_var" %} <b>📎</b> {% t "yapay_zeka.sohbet.ile_fotograf_da_ekleyin_bircok" %} <b>{% t "yapay_zeka.sohbet.servis_kaydi_olusturmadan" %}</b> {% t "yapay_zeka.sohbet.birlikte_cozebiliriz" %}</div>
+    {% else %}
+    <div class="ai-msg ai-bot">{% t "yapay_zeka.sohbet.merhaba_arizanizi_soldaki" %} <b>{% t "yapay_zeka.sohbet.ayrintili_ariza_aciklamasi" %}</b> {% t "yapay_zeka.sohbet.kutusuna_yazin_isterseniz_fotograf_da" %}</div>
+    {% endif %}
+  </div>
+  <div class="ai-decide" id="ai-decide" hidden>
+    <button type="button" class="ai-ok" id="ai-solved">{% t "yapay_zeka.sohbet.sorunum_cozuldu" %}</button>
+    <button type="button" class="ai-go" id="ai-still">{% t "yapay_zeka.sohbet.hala_duzelmedi_servis_kaydi_olustur" %}</button>
+  </div>
+  {% if mod == "ana" %}<div class="ai-chips" id="ai-chips" hidden></div>{% endif %}
+  <form class="ai-input" id="ai-form" autocomplete="off">
+    {% if mod == "ana" %}
+    <button type="button" class="ai-attach" id="ai-attach" aria-label="{% t 'yapay_zeka.sohbet.fotograf_ekle' %}" title="{% t 'yapay_zeka.sohbet.fotograf_ekle_en_fazla_3' %}">📎</button>
+    <input type="file" id="ai-photos" accept="image/jpeg,image/png" multiple hidden>
+    {% endif %}
+    <input type="text" id="ai-text" maxlength="500" placeholder="{% if mod == 'ana' %}{% t 'yapay_zeka.sohbet.yer_tutucu_ana' %}{% else %}{% t 'yapay_zeka.sohbet.yer_tutucu_form' %}{% endif %}" aria-label="{% t 'yapay_zeka.sohbet.mesajiniz' %}">
+    <button type="submit" class="ai-send" aria-label="{% t 'yapay_zeka.sohbet.gonder' %}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</section>
+<script src="{% static 'core/js/ai_assist.js' %}?v=5" defer></script>

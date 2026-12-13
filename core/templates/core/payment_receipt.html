@@ -1,0 +1,37 @@
+{% extends "core/base_customer_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "odeme.makbuz.odeme_belgesi" reference=attempt.reference %}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/payment.css' %}?v=2">
+<div class="py py-doc-wrap">
+  <div class="py-doc-bar no-print">
+    <a class="pt-btn" href="{% url 'core:customer_payment_result' attempt.pk %}">{% t "odeme.makbuz.geri_don" %}</a>
+    <button type="button" class="pt-btn pt-btn-primary" onclick="window.print()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>{% t "odeme.makbuz.yazdir_pdf_olarak_kaydet" %}</button>
+  </div>
+  <article class="pt-card py-doc" aria-label="{% t 'odeme.makbuz.odeme_belgesi_2' %}">
+    <header class="py-doc-head">
+      <img src="{% static 'core/images/logo.png' %}" width="126" height="49" alt="{% t 'odeme.makbuz.fixlab_technical_service' %}">
+      <div><h1>{% t "odeme.makbuz.odeme_belgesi_2" %}</h1><p>{{ COMPANY_NAME }}</p></div>
+    </header>
+    <dl class="py-kv py-doc-kv">
+      <div><dt>{% t "odeme.makbuz.islem_referansi" %}</dt><dd class="py-mono">{{ attempt.reference }}</dd></div>
+      <div><dt>{% t "odeme.makbuz.odeme_tarihi" %}</dt><dd>{{ attempt.completed_at|date:"d.m.Y, H:i" }}</dd></div>
+      <div><dt>{% t "odeme.makbuz.servis_kaydi" %}</dt><dd class="py-mono">{{ device.tracking_id }}</dd></div>
+      <div><dt>{% t "odeme.makbuz.cihaz" %}</dt><dd>{{ device.brand }} {{ device.model }}</dd></div>
+      <div><dt>{% t "odeme.makbuz.odeme_yontemi" %}</dt><dd>{% t "odeme.makbuz.kart_ile_odeme" %}{% if attempt.card_brand %} · {{ attempt.card_brand }}{% endif %} {{ attempt.masked_card }}</dd></div>
+      <div><dt>{% t "odeme.makbuz.kart_sahibi" %}</dt><dd>{{ attempt.holder_name }}</dd></div>
+      <div><dt>{% t "odeme.makbuz.fatura" %}</dt><dd>{{ attempt.billing_name }} · {{ attempt.billing_phone }}</dd></div>
+      <div><dt>{% t "odeme.makbuz.fatura_adresi" %}</dt><dd>{{ attempt.billing_address }}</dd></div>
+    </dl>
+    <table class="py-doc-table">
+      <thead><tr><th>{% t "odeme.makbuz.kalem" %}</th><th>{% t "odeme.makbuz.tutar" %}</th></tr></thead>
+      <tbody>
+        {% for l in lines %}<tr><td>{{ l.label }}{% if l.detail %} <small>({{ l.detail }})</small>{% endif %}</td><td>{{ l.amount|floatformat:"2g" }} ₺</td></tr>{% endfor %}
+        <tr class="py-doc-vat"><td>{% t "odeme.makbuz.bu_tutara_dahil_kdv_20" %}</td><td>{{ vat|floatformat:"2g" }} ₺</td></tr>
+      </tbody>
+      <tfoot><tr><td>{% t "odeme.makbuz.odenen_toplam_kdv_dahil" %}</td><td>{{ attempt.amount|floatformat:"2g" }} ₺</td></tr></tfoot>
+    </table>
+    <p class="py-doc-note">{% t "odeme.makbuz.odeme_durumu" %} <b>{% t "odeme.makbuz.odendi" %}</b>{% t "odeme.makbuz.bu_belge_fixlab_musteri_portalinda" %}</p>
+  </article>
+</div>
+{% endblock %}

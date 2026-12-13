@@ -1,0 +1,12 @@
+{% load dil %}{% autoescape off %}{% t "eposta.ortak.merhaba" ad=user.display_name %}
+
+{% t "eposta.sifirlama.giris" %}
+
+{% t "eposta.kod.kodunuz" kod=code %}
+
+{% t "eposta.kod.gecerlilik" dk=minutes %}
+{% t "eposta.sifirlama.yok_say" %}
+{% t "eposta.kod.paylasma" %}
+
+FIXLAB
+{% endautoescape %}

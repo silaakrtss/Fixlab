@@ -1,0 +1,53 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "iletisim.admin.baslik" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/admin_messages.css' %}?v=3">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="am">
+  <div class="am-bellrow">{% include "core/_notify_bell.html" %}</div>
+  <div class="am-head"><h1>{% t "iletisim.admin.baslik" %}</h1><p>{% t "iletisim.admin.aciklama" %}</p></div>
+
+  <nav class="am-tabs" aria-label="{% t 'iletisim.admin.durum_filtresi' %}">
+    {% for value, label in status_choices %}
+    <a href="?durum={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"{% if durum == value %} aria-current="page"{% endif %}>{{ label }} <span class="am-count">{% for k, n in counts.items %}{% if k == value %}{{ n }}{% endif %}{% endfor %}</span></a>
+    {% endfor %}
+    <a href="?durum=tum{% if q %}&amp;q={{ q|urlencode }}{% endif %}"{% if durum == 'tum' %} aria-current="page"{% endif %}>{% t "iletisim.admin.tumu" %} <span class="am-count">{{ total }}</span></a>
+  </nav>
+
+  <form class="am-filter" method="get" role="search">
+    <input type="hidden" name="durum" value="{{ durum }}">
+    <label class="sr-only" for="am-q">{% t "iletisim.admin.ara" %}</label>
+    <input type="search" id="am-q" name="q" value="{{ q }}" maxlength="100" placeholder="{% t 'iletisim.admin.ara_ipucu' %}" autocomplete="off">
+    <button type="submit">{% t "iletisim.admin.ara" %}</button>
+  </form>
+
+  {% if answered_limit %}<p class="am-note" role="note">{% t "iletisim.admin.son_cevaplananlar" n=answered_limit %}</p>{% endif %}
+  {% if page_obj.object_list %}
+  <ul class="am-list">
+    {% for m in page_obj %}
+    <li><a class="am-item{% if not m.read_at %} is-unread{% endif %}" href="{% url 'core:admin_message_detail' m.pk %}">
+      <div class="am-item-top">
+        <strong>{{ m.name }}</strong>
+        <span class="am-email">{{ m.email }}</span>
+        {% if m.is_customer %}<span class="am-tag am-tag-cust">{% t "iletisim.admin.musteri" %}</span>{% else %}<span class="am-tag">{% t "iletisim.admin.musteri_degil" %}</span>{% endif %}
+        <span class="am-tag am-tag-subj">{{ m.get_subject_display }}</span>
+        <span class="am-status am-status-{{ m.status }}">{{ m.get_status_display }}</span>
+        <time datetime="{{ m.created_at|date:'c' }}">{{ m.date_label }}</time>
+      </div>
+      <p>{{ m.message|truncatechars:180 }}</p>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% if page_obj.has_other_pages %}
+  <nav class="am-pages" aria-label="{% t 'iletisim.admin.sayfalar' %}">
+    {% if page_obj.has_previous %}<a href="?durum={{ durum }}&amp;q={{ q|urlencode }}&amp;sayfa={{ page_obj.previous_page_number }}">‹</a>{% endif %}
+    <span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?durum={{ durum }}&amp;q={{ q|urlencode }}&amp;sayfa={{ page_obj.next_page_number }}">›</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="am-empty">{% if q %}{% t "iletisim.admin.sonuc_yok" %}{% else %}{% t "iletisim.admin.mesaj_yok" %}{% endif %}</div>
+  {% endif %}
+</div>
+{% endblock %}

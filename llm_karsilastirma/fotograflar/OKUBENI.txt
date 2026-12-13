@@ -1,0 +1,12 @@
+Bu klasöre LLM karşılaştırmasının fotoğraf testi için GERÇEK arıza fotoğrafları koyun (.jpg / .jpeg / .png).
+Dosya adının başı, fotoğrafta görülmesi gereken arızayı söyler:
+
+  ekran_1.jpg   kırık ya da çizgili ekran
+  kirik_1.jpg   kırık kasa / cam / fiziksel hasar
+  sivi_1.jpg    sıvı izi, oksitlenme, ıslak kart
+  sisme_1.jpg   şişmiş batarya
+  yanik_1.jpg   yanık, erimiş parça
+  tus_1.jpg     eksik / kırık tuş
+
+Her türden 1–2 fotoğraf yeterli (toplam 6–12). Fotoğraflarda kişisel bilgi (yüz, isim, adres) olmasın.
+Klasör boşsa karşılaştırma fotoğraf testi olmadan çalışır.

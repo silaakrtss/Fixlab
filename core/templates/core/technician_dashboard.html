@@ -1,0 +1,69 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "teknisyen.anasayfa.cihazlarim" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/technician.css' %}?v=5">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="tech">
+  <div class="tech-head">
+    <div><h1>{% t "teknisyen.anasayfa.cihazlarim" %}</h1><p>{% if viewas %}{{ viewas.display_name }}{% else %}{{ request.user.display_name }}{% endif %}{% t "teknisyen.anasayfa.size_atanan_aktif_kayit" active_count=active_count %}</p></div>
+    {% if viewas %}{% include "core/_viewas_tools.html" %}{% else %}{% include "core/_notify_bell.html" %}{% endif %}
+  </div>
+
+  {% if new_notice %}
+  {% with d=new_notice.device %}
+  <div class="tech-notice" role="status">
+    <span class="tech-notice-tag">{% t "teknisyen.anasayfa.yeni_atama" %}</span>
+    <div class="tech-notice-txt">
+      <b>{% t "teknisyen.anasayfa.yonetici_size_yeni_bir_kayit" tracking_id=d.tracking_id brand=d.brand model=d.model %}</b>
+      <span>{% t "teknisyen.anasayfa.musteri_ariza" customer_name=d.customer_name issue=new_notice.issue %}{% if new_notice.note %} {% t "teknisyen.anasayfa.atama_notu" note=new_notice.note %}{% endif %}</span>
+    </div>
+    <a class="tech-notice-btn" href="{% if viewas %}{% url 'core:viewas_device' viewas.pk d.tracking_id %}{% else %}{% url 'core:technician_device' d.tracking_id %}{% endif %}">{% t "teknisyen.anasayfa.detayi_ac" %}</a>
+  </div>
+  {% endwith %}
+  {% endif %}
+
+  <div class="tech-stats tech-stats-4">
+    <div class="tech-stat"><div class="lbl">{% t "teknisyen.anasayfa.yeni_atama" %}</div><div class="num">{{ new_count }}</div><div class="sub">{% t "teknisyen.anasayfa.henuz_baslanmadi" %}</div></div>
+    <div class="tech-stat"><div class="lbl">{% t "teknisyen.anasayfa.tamirde" %}</div><div class="num">{{ repairing_count }}</div><div class="sub">{% t "teknisyen.anasayfa.aktif_is" %}</div></div>
+    <div class="tech-stat"><div class="lbl">{% t "teknisyen.anasayfa.parca_bekleyen" %}</div><div class="num">{{ waiting_part_count }}</div><div class="sub">{% t "teknisyen.anasayfa.siparis_bekleniyor" %}</div></div>
+    <div class="tech-stat"><div class="lbl">{% t "teknisyen.anasayfa.inceleniyor" %}</div><div class="num">{{ diagnosing_count }}</div><div class="sub">{% t "teknisyen.anasayfa.teshis_asamasinda" %}</div></div>
+  </div>
+
+  {% if device_cards %}
+  <div class="tech-filters" role="group" aria-label="{% t 'teknisyen.anasayfa.filtre' %}">
+    <button type="button" class="tech-chip" data-filter="all" aria-pressed="true">{% t "teknisyen.anasayfa.tumu" %}</button>
+    <button type="button" class="tech-chip" data-filter="new" aria-pressed="false">{% t "teknisyen.anasayfa.yeni" new_count=new_count %}</button>
+    <button type="button" class="tech-chip" data-filter="active" aria-pressed="false">{% t "teknisyen.anasayfa.aktif" %}</button>
+    <button type="button" class="tech-chip" data-filter="done" aria-pressed="false">{% t "teknisyen.anasayfa.tamamlanan" %}</button>
+  </div>
+  <div class="tech-grid">
+    {% for d in device_cards %}
+    <article class="tech-card{% if d.is_new %} is-new{% endif %}" data-group="{{ d.group }}">
+      <div class="tech-card-top"><h3 title="{{ d.brand }} {{ d.model }}">{{ d.brand }} {{ d.model }}</h3>{% if d.not_started %}<span class="pill pill-new">{% t "teknisyen.anasayfa.yeni_atama" %}</span>{% else %}<span class="pill pill-{{ d.status }}">{% if d.status == 'waiting_part' %}{% t "teknisyen.anasayfa.parca_bekleniyor" %}{% else %}{{ d.get_status_display }}{% endif %}</span>{% endif %}</div>
+      <div class="tech-code">{{ d.tracking_id }}</div>
+      <p class="tech-issue">{{ d.issue_description }}</p>
+      <div class="tech-date">{% t "teknisyen.anasayfa.kayit" card_date=d.card_date %}{% if d.assigned_ago %} {% t "teknisyen.anasayfa.atandi" assigned_ago=d.assigned_ago %}{% endif %}</div>
+      <a class="tech-open" href="{% if viewas %}{% url 'core:viewas_device' viewas.pk d.tracking_id %}{% else %}{% url 'core:technician_device' d.tracking_id %}{% endif %}">{% t "teknisyen.anasayfa.detayi_ac" %}</a>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="empty" id="tech-none" hidden>{% t "teknisyen.anasayfa.bu_filtrede_cihaz_yok" %}</p>
+  <script>
+  (function(){
+    var chips=document.querySelectorAll('.tech-chip'),cards=document.querySelectorAll('.tech-card'),none=document.getElementById('tech-none');
+    function apply(f){
+      var shown=0;
+      cards.forEach(function(c){var g=c.dataset.group.split(' ');c.hidden=(f!=='all'&&g.indexOf(f)<0);if(!c.hidden)shown++;});
+      none.hidden=shown>0;
+      chips.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.filter===f?'true':'false');});
+    }
+    chips.forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.filter);});});
+  })();
+  </script>
+  {% else %}
+  <p class="empty">{% t "teknisyen.anasayfa.size_atanmis_acik_cihaz_yok" %}</p>
+  {% endif %}
+  {% if viewas %}{% include "core/_viewas_note.html" %}{% endif %}
+</div>
+{% endblock %}

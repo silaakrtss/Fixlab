@@ -1,0 +1,22 @@
+{% load dil %}{% autoescape off %}{% t "eposta.ortak.merhaba" ad=name %}
+
+{% t "eposta.kayit.basarili" %}
+
+{% t "eposta.kayit.sorgulama_kodunuz" kod=tracking_id %}
+
+{% t "eposta.ortak.cihaz" %}: {{ device_label }}
+{% t "eposta.ortak.ariza" %}: {{ issue_title }}
+{% t "eposta.ortak.durum" %}: {{ status_label }}
+{% t "eposta.kayit.teslim_yontemi" %}: {% if is_cargo %}{% t "eposta.kayit.kargo" %}{% else %}{% t "eposta.kayit.elden" %}{% endif %}
+
+{% t "eposta.kayit.sonraki_adim" %} {% if is_cargo %}{% t "eposta.kayit.sonraki_kargo" %}{% else %}{% t "eposta.kayit.sonraki_elden" %}{% endif %}
+
+{% t "eposta.kayit.takip" %}
+{{ login_url }}
+
+{% t "eposta.kayit.iptal" %}
+
+{% t "eposta.kayit.otomatik_paylas" %}
+
+{% t "eposta.ortak.imza" %}
+{% endautoescape %}

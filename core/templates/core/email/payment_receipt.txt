@@ -1,0 +1,31 @@
+{% load dil %}{% autoescape off %}{% t "eposta.ortak.merhaba" ad=name %}
+
+{% t "eposta.dekont.giris" %}
+
+{% t "eposta.ortak.servis_kaydi" %}: {{ tracking_id }}
+{% t "eposta.ortak.cihaz" %}: {{ device_label }}{% if issue_title %}
+{% t "eposta.ortak.ariza" %}: {{ issue_title }}{% endif %}
+{% t "eposta.dekont.odeme_tarihi" %}: {{ paid_at|date:"d.m.Y H:i" }}
+{% t "eposta.dekont.odeme_durumu" %}: {% t "eposta.dekont.odendi" %}
+
+{% t "eposta.dekont.dokum" %}
+{% for line in lines %}- {{ line.label }}{% if line.detail %} ({{ line.detail }}){% endif %}: {{ line.amount }}
+{% endfor %}
+{% t "eposta.dekont.toplam_txt" tutar=total %}
+{% if payment %}
+{% t "eposta.dekont.islem_txt" %}
+{% t "eposta.dekont.islem_no" %}: {{ payment.reference }}
+{% t "eposta.dekont.yontem" %}: {% t "eposta.dekont.online" %} · {{ payment.card_brand }} **** {{ payment.card_last4 }}
+{% t "eposta.dekont.kart_sahibi" %}: {{ payment.holder_name }}
+{% t "eposta.dekont.fatura" %}: {{ payment.billing_name }} · {{ payment.billing_phone }}
+{% t "eposta.dekont.fatura_adresi" %}: {{ payment.billing_address }}
+{% elif manual_payment %}
+{% t "eposta.dekont.yontem" %}: {% t "eposta.dekont.elden" %} · {{ manual_method }}
+{% endif %}
+{% t "eposta.dekont.takip_txt" %}
+{{ login_url }}
+
+{% t "eposta.dekont.alt" %}
+
+{% t "eposta.ortak.imza" %}
+{% endautoescape %}

@@ -1,0 +1,6 @@
+{% load dil %}<div style="font-family:Segoe UI,Arial,sans-serif;color:#1b2421;max-width:480px">
+<h2 style="color:#0b7a75;margin:0 0 12px">{% t "eposta.dogrulama.html_baslik" %}</h2>
+<p>{% t "eposta.dogrulama.html_giris" ad=user.display_name %}</p>
+<p style="font-family:Consolas,monospace;font-size:32px;letter-spacing:6px;font-weight:700;background:#e6f2f1;color:#0b7a75;display:inline-block;padding:12px 24px;border-radius:10px;margin:4px 0 12px">{{ code }}</p>
+<p>{% t_html "eposta.dogrulama.html_gecerlilik" dk=minutes %}</p>
+<p style="color:#6b7773;font-size:13px">{% t "eposta.dogrulama.html_alt" %}</p></div>

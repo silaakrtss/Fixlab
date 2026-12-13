@@ -1,0 +1,321 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{{ device.tracking_id }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/technician.css' %}?v=4"><link rel="stylesheet" href="{% static 'core/css/tech_device.css' %}?v=5">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="tech tdx">
+  <div class="td-top">
+    <a class="td-back" href="{% if viewas %}{% url 'core:viewas_dashboard' viewas.pk %}{% else %}{% url 'core:technician_dashboard' %}{% endif %}">{% t "teknisyen.cihaz.cihazlarima_don" %}</a>
+    {% if viewas %}{% include "core/_viewas_tools.html" %}{% else %}{% include "core/_notify_bell.html" %}{% endif %}
+  </div>
+  {% if messages %}<ul class="td-msgs">{% for m in messages %}<li class="td-msg td-msg-{{ m.level_tag }}" role="status">{{ m }}</li>{% endfor %}</ul>{% endif %}
+
+  <div class="tdx-grid">
+    <div class="tdx-main">
+      {# --- Başlık kartı --- #}
+      <section class="td-card tdx-hero">
+        <div class="tdx-hero-top">
+          <h1>{{ device.brand }} {{ device.model }}</h1>
+          <span class="pill pill-{{ device.status }}">{{ device.get_status_display }}</span>
+        </div>
+        <p class="tdx-sub"><span class="td-code">{{ device.tracking_id }}</span> {% t "teknisyen.cihaz.musteri" customer_name=device.customer_name %}</p>
+        <p class="tdx-issue">{{ device.issue_title|default:device.issue_description }}</p>
+        {% if device.issue_title and device.issue_description %}<p class="tdx-desc">{{ device.issue_description }}</p>{% endif %}
+        <dl class="tdx-meta">
+          <div><dt>{% t "teknisyen.cihaz.telefon" %}</dt><dd>{{ device.customer_phone|default:"—" }}</dd></div>
+          <div><dt>{% t "teknisyen.cihaz.kayit" %}</dt><dd>{{ device.received_at|date:"d.m.Y, H:i" }}</dd></div>
+          <div><dt>{% t "teknisyen.cihaz.teslim" %}</dt><dd>{{ delivery_label }}</dd></div>
+        </dl>
+      </section>
+
+      {# --- Durumu güncelle --- #}
+      <section class="td-card">
+        <h2>{% t "teknisyen.cihaz.durumu_guncelle" %}</h2>
+        {% if viewas %}<p class="va-lock"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>{% t "teknisyen.cihaz.goruntuleme_modu_teknisyenin_bu_asamadak" %}</p>{% endif %}
+
+        {% if approval %}
+        {# --- Müşteri onayı: bekleyen talep ya da müşterinin kararı --- #}
+        <div class="tdx-appr tdx-appr-{{ approval.status }}" role="status">
+          {% if approval.status == 'pending' %}
+          <b>{% t "teknisyen.cihaz.musteri_onayi_bekleniyor" %}</b>
+          <p>{% t "teknisyen.cihaz.tarihinde_istendi_musteri_onaylayinca_ya" requested_at=approval.requested_at|date:"d.m.Y, H:i" %}</p>
+          {% elif approval.status == 'approved' %}
+          <b>{% t "teknisyen.cihaz.musteri_onarimi_onayladi" %}</b>
+          <p>{{ approval.decided_at|date:"d.m.Y, H:i" }} · {{ approval.decided_via }}{% if approval.customer_note %}<br>{% t "teknisyen.cihaz.musterinin_notu" customer_note=approval.customer_note %}{% endif %}</p>
+          <p class="tdx-appr-next">{% t "teknisyen.cihaz.onarima_devam_edin" %} <b>{% t "teknisyen.cihaz.tamirde" %}</b> {% t "teknisyen.cihaz.asamasini_parca_gerekiyorsa" %} <b>{% t "teknisyen.cihaz.parca_bekliyor" %}</b> {% t "teknisyen.cihaz.asamasini_secip_kaydedin" %}</p>
+          {% elif approval.status == 'rejected' %}
+          <b>{% t "teknisyen.cihaz.musteri_onarimi_onaylamadi" %}</b>
+          <p>{{ approval.decided_at|date:"d.m.Y, H:i" }} · {{ approval.decided_via }}{% if approval.customer_note %}<br>{% t "teknisyen.cihaz.musterinin_notu" customer_note=approval.customer_note %}{% endif %}</p>
+          <p class="tdx-appr-next">{% t "teknisyen.cihaz.onarim_yapmayin_cihazi" %} <b>{% t "teknisyen.cihaz.onarilamaz" %}</b> {% t "teknisyen.cihaz.olarak_kapatin_ya_da_yeni" %} <b>{% t "teknisyen.cihaz.musteriden_yeniden_onay_isteyin" %}</b>.</p>
+          {% endif %}
+          <details><summary>{% t "teknisyen.cihaz.musteriye_iletilen_aciklama" %}</summary><p>{{ approval.message }}</p></details>
+        </div>
+        {% endif %}
+
+        {% if awaiting_customer_code %}<p class="td-note">{% t "teknisyen.cihaz.musterinin_kargo_kodunu_olusturmasi_bekl" %}</p>{% endif %}
+
+        {% if can_receive %}
+        <p class="td-note">{% t "teknisyen.cihaz.musteri_kargo_kodunu_olusturdu" %} <b class="td-code">{{ device.cargo_code|default:"—" }}</b>{% t "teknisyen.cihaz.kargo_servise_ulastiginda_teslim_alindi" %}</p>
+        {% if not viewas %}<form method="post" action="{% url 'core:technician_device_action' device.tracking_id %}" class="tdx-inline">{% csrf_token %}
+          <input type="hidden" name="action" value="receive"><button type="submit" class="td-btn">{% t "teknisyen.cihaz.kargo_teslim_alindi" %}</button>
+        </form>{% endif %}
+        {% endif %}
+
+        {% if can_start %}
+        <p class="td-note">{% t "teknisyen.cihaz.cihaz_teslim_alindi_inceleme_ve" %}</p>
+        {% if not viewas %}<form method="post" action="{% url 'core:technician_device_action' device.tracking_id %}" class="tdx-inline">{% csrf_token %}
+          <input type="hidden" name="action" value="start"><button type="submit" class="td-btn">{% t "teknisyen.cihaz.isleme_basla" %}</button>
+        </form>{% endif %}
+        {% endif %}
+
+        {% if returning %}<p class="td-note">{% t "teknisyen.cihaz.urun_musteriye_geri_kargoya_verildi" %}{% if device.return_cargo_code %} {% t "teknisyen.cihaz.kod" %} <b class="td-code">{{ device.return_cargo_code }}</b>){% endif %}{% t "teknisyen.cihaz.musterinin_urunu_teslim_aldim_onayi" %}</p>{% endif %}
+
+        {% if can_note %}
+        <form method="post" action="{% if viewas %}#{% else %}{% url 'core:technician_device_action' device.tracking_id %}{% endif %}" id="tdx-update" data-current="{{ device.status }}" data-min="{{ approval_min }}">{% if not viewas %}{% csrf_token %}{% endif %}
+          <input type="hidden" name="action" value="update">
+          {% if status_steps %}
+          <fieldset class="tdx-steps"{% if viewas %} disabled{% endif %}>
+            <legend>{% t "teknisyen.cihaz.durum" %}</legend>
+            {% for value, label in status_steps %}
+            <label class="tdx-step{% if value == device.status %} is-current{% endif %}">
+              <input type="radio" name="status" value="{{ value }}" {% if value == device.status %}checked{% endif %}>
+              <span class="tdx-step-label">{{ label }}{% if value == device.status %} <small>{% t "teknisyen.cihaz.su_anki" %}</small>{% endif %}</span>
+              <span class="tdx-step-no">{{ forloop.counter }}</span>
+            </label>
+            {% endfor %}
+          </fieldset>
+          {% endif %}
+          {% if status_steps and fee_locked %}
+          <p class="tdx-hint">{% t "teknisyen.cihaz.odeme_alindi_ucret_kilitli" %}</p>
+          {% endif %}
+          {% if status_steps and not viewas and not fee_locked %}
+          {# «Teslime hazır» seçilince açılan ücret kutusu: işçilik + ek kalemler (+ stoktan kullanılan parçalar) #}
+          <div class="tdx-fee" id="tdx-fee" {% if device.status != 'ready' %}hidden{% endif %}>
+            <div class="tdx-fee-head"><b>{% t "teknisyen.cihaz.onarim_ucreti" %}</b><span>{% t "teknisyen.cihaz.musterinin_cihaz_sorgulama_ekraninda_gor" %}</span></div>
+            <p class="tdx-hint" id="tdx-fee-unrep" hidden>{% t "teknisyen.cihaz.onarilamadi_inceleme_ucreti" %}</p>
+            <div class="td-field"><label for="tdx-labor">{% t "teknisyen.cihaz.iscilik_ucreti" %}</label>
+              <input type="text" id="tdx-labor" name="labor_cost" inputmode="decimal" value="{% if device.labor_cost %}{{ device.labor_cost|floatformat:'2' }}{% endif %}" placeholder="{% t 'teknisyen.cihaz.orn_800' %}" data-fee></div>
+            <div class="tdx-fee-items" id="tdx-fee-items">
+              <label>{% t "teknisyen.cihaz.ek_kalemler" %} <span class="tdx-opt">{% t "teknisyen.cihaz.istege_bagli" %}</span></label>
+              {% for c in charges %}
+              <div class="tdx-fee-row"><input type="text" name="charge_label" maxlength="120" value="{{ c.label }}" placeholder="{% t 'teknisyen.cihaz.aciklama_or_temizlik_ve_bakim' %}"><input type="text" name="charge_amount" inputmode="decimal" value="{{ c.amount|floatformat:'2' }}" placeholder="{% t 'teknisyen.cihaz.tutar' %}" data-fee><button type="button" class="tdx-fee-del" aria-label="{% t 'teknisyen.cihaz.kalemi_sil' %}">×</button></div>
+              {% endfor %}
+              <button type="button" class="tdx-fee-add" id="tdx-fee-add">{% t "teknisyen.cihaz.kalem_ekle" %}</button>
+            </div>
+            {% if part_usages %}
+            <div class="tdx-fee-parts"><span>{% t "teknisyen.cihaz.stoktan_kullanilan_parcalar" %}</span>
+              <ul>{% for u in part_usages %}<li><span>{{ u.part.name }} × {{ u.quantity }}</span><b>{{ u.line_total|floatformat:"2g" }} ₺</b></li>{% endfor %}</ul></div>
+            {% endif %}
+            <div class="tdx-fee-total" data-parts="{{ parts_total|stringformat:'s' }}"><span>{% t "teknisyen.cihaz.toplam_kdv_dahil" %}</span><b id="tdx-fee-sum">—</b></div>
+          </div>
+          {% endif %}
+          {% if not viewas %}
+          {% if device.status == 'waiting_approval' and not approval.is_pending %}
+          <label class="tdx-check"><input type="checkbox" name="reapprove" id="tdx-reapprove"><span>{% t "teknisyen.cihaz.musteriden_yeniden_onay_iste_or" %}</span></label>
+          {% endif %}
+          <div class="tdx-appr-hint" id="tdx-appr-hint" hidden>{% t "teknisyen.cihaz.bu_not" %} <b>{% t "teknisyen.cihaz.musteriye_iletilir" %}</b> {% t "teknisyen.cihaz.ve_onayi_istenir_yapilacak_islemi" %}</div>
+          <div class="td-field"><label for="tdx-note" id="tdx-note-label">{% t "teknisyen.cihaz.islem_notu" %}</label>
+            <textarea id="tdx-note" name="note" rows="3" maxlength="{{ note_max }}" placeholder="{% t 'teknisyen.cihaz.yapilan_islem' %}"></textarea></div>
+          <label class="tdx-check" id="tdx-visible-wrap"><input type="checkbox" name="customer_visible" id="tdx-visible"><span>{% t "teknisyen.cihaz.musteri_bu_notu_gorebilsin" %}</span></label>
+          <p class="tdx-hint" id="tdx-visible-hint">{% t "teknisyen.cihaz.isaretlemezseniz_not_yalnizca_servis_ici" %}</p>
+          <button type="submit" class="td-btn tdx-save">{% t "teknisyen.cihaz.kaydet" %}</button>
+          {% endif %}
+        </form>
+        {% elif not awaiting_customer_code and not can_receive and not can_start and not returning %}
+        <p class="td-note" style="margin-bottom:0">{% t "teknisyen.cihaz.bu_kayit_kapandi_yapilacak_bir" %}</p>
+        {% endif %}
+
+        {% if can_return %}
+        <div class="td-sep"></div>
+        {% if device.is_paid %}
+        <p class="td-note">{% t "teknisyen.cihaz.onarim_tamamlandi_ve_odeme_alindi" %} <b>{% t "teknisyen.cihaz.kargolanacaklar" %}</b> {% t "teknisyen.cihaz.sekmesine_tasindi_kargo_firmasi_ve" %}</p>
+        {% else %}
+        <p class="td-note">{% t "teknisyen.cihaz.onarim_tamamlandi_odeme_alindiginda_ciha" %} <b>{% t "teknisyen.cihaz.kargolanacaklar" %}</b> {% t "teknisyen.cihaz.sekmesinden_kargolanabilir_o_zamana_kada" %}</p>
+        {% endif %}
+        {% if not viewas %}<a class="td-btn tdx-save tdx-link" href="{% url 'core:technician_cargo' %}?cihaz={{ device.tracking_id }}#kargo-form">{% t "teknisyen.cihaz.kargolanacaklar_a_git" %}</a>{% endif %}
+        {% endif %}
+      </section>
+
+      {# --- İşlem geçmişi --- #}
+      <section class="td-card">
+        <h2>{% t "teknisyen.cihaz.islem_gecmisi" %}</h2>
+        <ul class="tdx-hist">
+          {% for e in history %}
+          <li><span class="tdx-dot" aria-hidden="true"></span>
+            <div><p>{{ e.text }}{% if e.tag == 'internal' %} <span class="tdx-tag">{% t "teknisyen.cihaz.ic_not" %}</span>{% elif e.tag == 'public' %} <span class="tdx-tag tdx-tag-public">{% t "teknisyen.cihaz.musteriye_acik" %}</span>{% elif e.tag == 'part' %} <span class="tdx-tag tdx-tag-part">{% t "teknisyen.cihaz.stok" %}</span>{% elif e.tag == 'ok' %} <span class="tdx-tag tdx-tag-public">{% t "teknisyen.cihaz.musteri_onayi" %}</span>{% elif e.tag == 'no' %} <span class="tdx-tag tdx-tag-no">{% t "teknisyen.cihaz.musteri_reddi" %}</span>{% endif %}</p>
+              <time>{{ e.when }}{% if e.by %} · {{ e.by }}{% endif %}</time></div></li>
+          {% empty %}<li><div><p>{% t "teknisyen.cihaz.henuz_islem_yok" %}</p></div></li>{% endfor %}
+        </ul>
+      </section>
+
+      {# --- Stok kullanımı --- #}
+      <section class="td-card">
+        <div class="tdx-card-head"><h2>{% t "teknisyen.cihaz.stok_kullanimi" %}</h2>
+          {% if part_usages %}<span class="tdx-badge tdx-badge-ok">{% t "teknisyen.cihaz.kullanim" part_usages=part_usages|length %}</span>{% else %}<span class="tdx-badge">{% t "teknisyen.cihaz.bos_gecmis" %}</span>{% endif %}</div>
+        {% if part_usages %}
+        <ul class="tdx-usages">{% for u in part_usages %}<li><span><b>{{ u.part.code }}</b> · {{ u.part.name }}</span><span>{% t "teknisyen.cihaz.adet" quantity=u.quantity added_at=u.added_at|date:"d.m.Y H:i" %}</span></li>{% endfor %}</ul>
+        {% else %}
+        <p class="tdx-lead">{% t "teknisyen.cihaz.henuz_parca_kullanimi_kaydedilmedi_depod" %}</p>
+        {% endif %}
+        {% if parts_paid_locked %}
+        <p class="td-note" style="margin-bottom:0">{% t "teknisyen.cihaz.odeme_alindi_parca_kilitli" %}</p>
+        {% elif can_use_parts and not viewas %}
+          {% if stock_parts %}
+          <form method="post" action="{% url 'core:technician_device_action' device.tracking_id %}" id="tdx-part">{% csrf_token %}
+            <input type="hidden" name="action" value="use_part">
+            <div class="td-field"><label for="tdx-part-sel">{% t "teknisyen.cihaz.depodan_parca_sec" %}</label>
+              <select id="tdx-part-sel" name="part" required>
+                <option value="">{% t "teknisyen.cihaz.parca_secin" %}</option>
+                {% for p in stock_parts %}<option value="{{ p.pk }}" data-qty="{{ p.quantity }}">{% t "teknisyen.cihaz.adet_2" code=p.code name=p.name quantity=p.quantity %}</option>{% endfor %}
+              </select>
+              <p class="tdx-hint" id="tdx-part-info" hidden></p></div>
+            <div class="td-field"><label for="tdx-qty">{% t "teknisyen.cihaz.kullanilacak_adet" %}</label>
+              <input type="number" id="tdx-qty" name="quantity" min="1" max="999" value="1" required inputmode="numeric"></div>
+            <div class="td-field"><label>{% t "teknisyen.cihaz.stok_sonrasi" %}</label><p class="tdx-after" id="tdx-after">{% t "teknisyen.cihaz.once_parca_secin" %}</p></div>
+            <button type="submit" class="td-btn tdx-save" id="tdx-part-btn">{% t "teknisyen.cihaz.kullanildi" %}</button>
+          </form>
+          {% else %}
+          <p class="td-note" style="margin-bottom:0">{% t "teknisyen.cihaz.depoda_kullanilabilir_stokta_olan_parca" %}</p>
+          {% endif %}
+        {% elif not can_use_parts %}
+        <p class="td-note" style="margin-bottom:0">{% t "teknisyen.cihaz.parca_kullanimi_cihaz_onarim_asamasinday" %}</p>
+        {% endif %}
+      </section>
+
+      {% if device.is_cargo %}
+      <section class="td-card">
+        <h2>{% t "teknisyen.cihaz.kargo_bilgileri" %}</h2>
+        <dl class="td-info">
+          <div><dt>{% t "teknisyen.cihaz.kargo_kodu_musteri_servis" %}</dt><dd class="td-code">{{ device.cargo_code|varsayilan_t:"teknisyen.cihaz.henuz_olusturulmadi" }}</dd></div>
+          <div><dt>{% t "teknisyen.cihaz.kodun_olusturulmasi" %}</dt><dd>{% if device.cargo_code_created_at %}{{ device.cargo_code_created_at|date:"d.m.Y, H:i" }}{% else %}—{% endif %}</dd></div>
+          {% if device.cargo_company or device.cargo_tracking_code %}
+          <div><dt>{% t "teknisyen.cihaz.kargo_firmasi" %}</dt><dd>{{ device.cargo_company|default:"—" }}</dd></div>
+          <div><dt>{% t "teknisyen.cihaz.takip_no" %}</dt><dd class="td-code">{{ device.cargo_tracking_code|default:"—" }}</dd></div>
+          {% endif %}
+          {% if device.return_cargo_code %}
+          <div><dt>{% t "teknisyen.cihaz.geri_kargo_kodu" %}</dt><dd class="td-code">{{ device.return_cargo_code }}</dd></div>
+          <div><dt>{% t "teknisyen.cihaz.geri_kargo_firmasi_takip" %}</dt><dd>{{ device.return_cargo_company|default:"—" }}{% if device.return_cargo_tracking_code %} · {{ device.return_cargo_tracking_code }}{% endif %}</dd></div>
+          {% endif %}
+          {% if device.return_received_at %}<div class="full"><dt>{% t "teknisyen.cihaz.musteri_teslim_aldigini_onayladi" %}</dt><dd>{{ device.return_received_at|date:"d.m.Y, H:i" }}</dd></div>{% endif %}
+          <div class="full"><dt>{% t "teknisyen.cihaz.teslimat_adresi_geri_gonderim" %}</dt><dd>{% if device.return_recipient %}{{ device.return_recipient }}{% if device.return_phone %} · {{ device.return_phone }}{% endif %}<br>{% endif %}{{ return_address|default:"—" }}</dd></div>
+        </dl>
+      </section>
+      {% endif %}
+    </div>
+
+    {# --- AI Çözüm Asistanı (Ollama / Kaggle). Kayıt bilgileri sunucuda otomatik eklenir. --- #}
+    <aside class="tdx-side">
+      <section class="td-card tdx-ai" aria-labelledby="tdx-ai-title" id="tai"
+               {% if not viewas and ai_enabled %}data-url="{% url 'core:technician_ai_chat' device.tracking_id %}"{% endif %}
+               data-key="tai-{{ device.tracking_id }}"
+               data-issue="{{ device.issue_title|default:'' }}{% if device.issue_title and device.issue_description %} – {% endif %}{{ device.issue_description|truncatechars:400 }}">
+        <div class="tdx-card-head"><h2 id="tdx-ai-title">{% t "teknisyen.cihaz.ai_cozum_asistani" %}</h2>
+          {% if viewas %}<span class="tdx-badge">{% t "teknisyen.cihaz.goruntuleme" %}</span>{% elif ai_enabled %}<span class="tdx-badge tdx-badge-ok">{% t "teknisyen.cihaz.etkin" %}</span>{% else %}<span class="tdx-badge">{% t "teknisyen.cihaz.kapali" %}</span>{% endif %}
+          <button type="button" class="tai-clear" id="tai-clear" hidden>{% t "teknisyen.cihaz.sohbeti_temizle" %}</button></div>
+        <div class="tdx-chat" id="tai-msgs" aria-live="polite">
+          <p class="tdx-bubble">{% t "teknisyen.cihaz.merhaba" %} <b>{{ device.brand }} {{ device.model }}</b> {% t "teknisyen.cihaz.kaydini_okudum_ariza_aciklamasi_notlar" %}</p>
+          {% if not ai_enabled and not viewas %}<p class="tdx-ai-off">{% t "teknisyen.cihaz.asistan_kapali_env_dosyasinda_ai" %}</p>{% endif %}
+        </div>
+        <fieldset class="tdx-ai-form" id="tai-form"{% if viewas or not ai_enabled %} disabled{% endif %} aria-describedby="tdx-ai-note">
+          {% if attachments %}
+          <div class="tai-rec">
+            <span class="tai-rec-label">{% t "teknisyen.cihaz.kayittaki_medya" %} <small>{% t "teknisyen.cihaz.secilenler_gonderilir" %}</small></span>
+            <div class="tai-rec-list">
+              {% for a in attachments %}
+              <label class="tai-rec-item" title="{{ a.original_name }}">
+                <input type="checkbox" {% if a.kind == 'photo' %}name="kayit_foto" value="{{ a.pk }}" checked{% else %}data-video-url="{% url 'core:attachment' a.pk %}"{% endif %}>
+                {% if a.kind == 'photo' %}<img src="{% url 'core:attachment' a.pk %}" alt="{{ a.original_name }}" loading="lazy">
+                {% else %}<span class="tai-rec-vid" aria-label="{% t 'teknisyen.cihaz.video' original_name=a.original_name %}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg></span>{% endif %}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          <form class="tdx-ai-input" id="tai-input" autocomplete="off">
+            <label class="sr-only" for="tdx-ai-text">{% t "teknisyen.cihaz.ariza_belirtileri" %}</label>
+            <input type="text" id="tdx-ai-text" maxlength="1000" placeholder="{% t 'teknisyen.cihaz.ariza_belirtilerini_yaz' %}">
+            <button type="button" id="tai-add-photo" aria-label="{% t 'teknisyen.cihaz.fotograf_ekle' %}" title="{% t 'teknisyen.cihaz.fotograf_ekle' %}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></button>
+            <button type="button" id="tai-add-video" aria-label="{% t 'teknisyen.cihaz.video_ekle' %}" title="{% t 'teknisyen.cihaz.video_ekle_karelere_ayrilip_incelenir' %}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg></button>
+            <input type="file" id="tai-photo" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            <input type="file" id="tai-video" accept="video/*" hidden>
+          </form>
+          <div class="tdx-ai-chips" id="tai-chips"><small id="tai-count">{% t "teknisyen.cihaz.0_medya_eklendi" %}</small></div>
+          <div class="tdx-ai-links">
+            <button type="button" id="tai-good" disabled>{% t "teknisyen.cihaz.faydali" %}</button>
+            <button type="button" id="tai-bad" disabled>{% t "teknisyen.cihaz.faydali_degil" %}</button>
+            <button type="button" id="tai-issue">{% t "teknisyen.cihaz.ariza_aciklamasiyla_oneri_al" %}</button>
+          </div>
+          <div class="tdx-ai-send"><button type="button" class="td-btn tdx-save" id="tai-send">{% t "teknisyen.cihaz.gonder" %}</button><small id="tai-send-note">{% t "teknisyen.cihaz.medya_ile_birlikte_gonder" %}</small></div>
+        </fieldset>
+        <p class="tdx-hint" id="tdx-ai-note">{% t "teknisyen.cihaz.oneriler_yol_gostericidir_uygulamadan_on" %}</p>
+      </section>
+    </aside>
+  </div>
+  {% if viewas %}{% include "core/_viewas_note.html" %}{% endif %}
+</div>
+{% if not viewas and ai_enabled %}{% csrf_token %}<script src="{% static 'core/js/tech_ai.js' %}?v=3" defer></script>{% endif %}
+{% if not viewas %}
+<script>
+(function(){
+  // Stok kullanımı: seçilen parçanın depodaki adedi ve kaydedilirse kalacak stok
+  var sel=document.getElementById('tdx-part-sel');if(!sel)return;
+  var qty=document.getElementById('tdx-qty'),info=document.getElementById('tdx-part-info'),after=document.getElementById('tdx-after'),btn=document.getElementById('tdx-part-btn');
+  function upd(){
+    var o=sel.options[sel.selectedIndex],have=o&&o.dataset.qty?parseInt(o.dataset.qty,10):null,n=parseInt(qty.value,10)||0;
+    if(have===null){info.hidden=true;after.textContent='{% t_js "teknisyen.cihaz.js_once_parca" %}';after.classList.remove('is-bad');btn.disabled=false;return;}
+    qty.max=Math.min(have,999);
+    info.hidden=false;info.textContent='{% t_js "teknisyen.cihaz.js_depoda" %}'.replace('{have}',have).replace('{n}',n);
+    var left=have-n;
+    if(n<1){after.textContent='{% t_js "teknisyen.cihaz.js_adet_en_az" %}';after.classList.add('is-bad');btn.disabled=true;}
+    else if(left<0){after.textContent='{% t_js "teknisyen.cihaz.js_stok_yetersiz" %}'.replace('{have}',have);after.classList.add('is-bad');btn.disabled=true;}
+    else{after.textContent='{% t_js "teknisyen.cihaz.js_kalan_stok" %}'.replace('{left}',left);after.classList.remove('is-bad');btn.disabled=false;}
+  }
+  sel.addEventListener('change',upd);qty.addEventListener('input',upd);upd();
+})();
+</script>
+<script>
+(function(){
+  // «Müşteri onayı bekliyor» seçilince (ya da yeniden onay istenince) işlem notu zorunlu olur ve müşteriye iletilir.
+  var form=document.getElementById('tdx-update');if(!form)return;
+  var note=document.getElementById('tdx-note'),label=document.getElementById('tdx-note-label'),hint=document.getElementById('tdx-appr-hint'),
+      vis=document.getElementById('tdx-visible'),visWrap=document.getElementById('tdx-visible-wrap'),visHint=document.getElementById('tdx-visible-hint'),
+      again=document.getElementById('tdx-reapprove'),cur=form.dataset.current,min=parseInt(form.dataset.min,10)||10;
+  if(!note)return;
+  function sync(){
+    var r=form.querySelector('input[name="status"]:checked');
+    var on=(r&&r.value==='waiting_approval'&&cur!=='waiting_approval')||(again&&again.checked);
+    note.required=on;note.minLength=on?min:0;hint.hidden=!on;visWrap.hidden=on;visHint.hidden=on;
+    label.textContent=on?'{% t_js "teknisyen.cihaz.js_musteri_aciklama" %}':'{% t_js "teknisyen.cihaz.js_islem_notu" %}';
+    note.placeholder=on?'{% t_js "teknisyen.cihaz.js_ornek_aciklama" %}':'{% t_js "teknisyen.cihaz.js_yapilan_islem" %}';
+    if(on&&vis)vis.checked=true;
+  }
+  form.querySelectorAll('input[name="status"]').forEach(function(r){r.addEventListener('change',sync);});
+  if(again)again.addEventListener('change',function(){if(again.checked){var w=form.querySelector('input[value="waiting_approval"]');if(w)w.checked=true;}sync();});
+  sync();
+})();
+</script>
+<script>
+(function(){
+  // «Teslime hazır» seçilince ücret kutusu açılır; işçilik + ek kalemler + stok parçaları anlık toplanır.
+  var box=document.getElementById('tdx-fee');if(!box)return;
+  var form=document.getElementById('tdx-update'),items=document.getElementById('tdx-fee-items'),addBtn=document.getElementById('tdx-fee-add'),
+      sum=document.getElementById('tdx-fee-sum'),parts=parseFloat(box.querySelector('.tdx-fee-total').dataset.parts)||0;
+  function num(v){v=(v||'').replace(/\s|₺/g,'');if(v.indexOf(',')>-1)v=v.replace(/\./g,'').replace(',','.');var n=parseFloat(v);return isNaN(n)?0:n;}
+  function fmt(n){return n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺';}
+  function total(){var t=parts;box.querySelectorAll('[data-fee]').forEach(function(i){t+=num(i.value);});sum.textContent=fmt(t);}
+  // «Onarılamadı» seçilince de açılır: inceleme ücreti isteğe bağlıdır (boşsa cihaz ücretsiz iade edilir).
+  var unrep=document.getElementById('tdx-fee-unrep');
+  function toggle(){var r=form.querySelector('input[name="status"]:checked');var v=r&&r.value,on=v==='ready'||(v==='unrepairable'&&form.dataset.current!=='unrepairable');box.hidden=!on;if(unrep)unrep.hidden=v!=='unrepairable';if(on){total();var l=document.getElementById('tdx-labor');if(l&&!l.value&&v==='ready')l.focus();}}
+  function row(){var d=document.createElement('div');d.className='tdx-fee-row';
+    d.innerHTML='<input type="text" name="charge_label" maxlength="120" placeholder="{% t_js "teknisyen.cihaz.js_kalem_aciklama" %}"><input type="text" name="charge_amount" inputmode="decimal" placeholder="{% t_js "teknisyen.cihaz.js_tutar" %}" data-fee><button type="button" class="tdx-fee-del" aria-label="{% t_js "teknisyen.cihaz.js_kalemi_sil" %}">×</button>';
+    items.insertBefore(d,addBtn);d.querySelector('input').focus();}
+  addBtn.addEventListener('click',function(){if(items.querySelectorAll('.tdx-fee-row').length<10)row();});
+  items.addEventListener('click',function(e){if(e.target.classList.contains('tdx-fee-del')){e.target.parentNode.remove();total();}});
+  box.addEventListener('input',total);
+  form.querySelectorAll('input[name="status"]').forEach(function(r){r.addEventListener('change',toggle);});
+  toggle();
+})();
+</script>
+{% endif %}
+{% endblock %}

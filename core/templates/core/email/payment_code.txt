@@ -1,0 +1,12 @@
+{% load dil %}{% autoescape off %}{% t "eposta.ortak.merhaba" ad=name %}
+
+{% t "eposta.odeme_kodu.metin" kod=tracking_id tutar=amount_label son4=last4 %}
+
+{{ code }}
+
+{% t "eposta.kod.gecerlilik" dk=minutes %}
+
+{% t "eposta.odeme_kodu.uyari" %}
+
+{% t "eposta.ortak.imza" %}
+{% endautoescape %}

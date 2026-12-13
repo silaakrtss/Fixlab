@@ -1,0 +1,28 @@
+{% load dil %}<div style="font-family:Segoe UI,Arial,sans-serif;color:#1b2421;max-width:540px">
+<h2 style="color:#0b7a75;margin:0 0 10px">{% t "eposta.dekont.html_baslik" %}</h2>
+<p style="margin:0 0 14px">{% t "eposta.dekont.html_giris" ad=name %}</p>
+<table style="border-collapse:collapse;font-size:14px;margin:0 0 16px">
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.ortak.servis_kaydi" %}</td><td><b style="font-family:Consolas,monospace">{{ tracking_id }}</b></td></tr>
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.ortak.cihaz" %}</td><td>{{ device_label }}</td></tr>
+{% if issue_title %}<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.ortak.ariza" %}</td><td>{{ issue_title }}</td></tr>{% endif %}
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.dekont.odeme_tarihi" %}</td><td>{{ paid_at|date:"d.m.Y H:i" }}</td></tr>
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.dekont.odeme_durumu" %}</td><td><b style="color:#1b8a4d">{% t "eposta.dekont.odendi" %}</b></td></tr>
+</table>
+<table style="border-collapse:collapse;width:100%;font-size:14px;border:1px solid #e1e6e4;border-radius:8px">
+<tr style="background:#f4f8f7"><th align="left" style="padding:10px 12px;font-weight:600">{% t "eposta.dekont.kalem" %}</th><th align="right" style="padding:10px 12px;font-weight:600">{% t "eposta.dekont.tutar" %}</th></tr>
+{% for line in lines %}<tr><td style="padding:10px 12px;border-top:1px solid #e1e6e4">{{ line.label }}{% if line.detail %}<br><span style="color:#6b7773;font-size:12px">{{ line.detail }}</span>{% endif %}</td><td align="right" style="padding:10px 12px;border-top:1px solid #e1e6e4;white-space:nowrap">{{ line.amount }}</td></tr>
+{% endfor %}<tr style="background:#e6f2f1"><td style="padding:12px;font-weight:700;color:#0b7a75">{% t "eposta.dekont.toplam" %}</td><td align="right" style="padding:12px;font-weight:700;color:#0b7a75;white-space:nowrap">{{ total }}<br><span style="font-weight:400;font-size:11px">{% t "eposta.dekont.kdv_dahil" %}</span></td></tr>
+</table>
+{% if payment %}<h3 style="margin:20px 0 8px;font-size:15px">{% t "eposta.dekont.islem" %}</h3>
+<table style="border-collapse:collapse;font-size:14px">
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.dekont.islem_no" %}</td><td><b style="font-family:Consolas,monospace">{{ payment.reference }}</b></td></tr>
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.dekont.yontem" %}</td><td>{% t "eposta.dekont.online" %} · {{ payment.card_brand }} •••• {{ payment.card_last4 }}</td></tr>
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.dekont.kart_sahibi" %}</td><td>{{ payment.holder_name }}</td></tr>
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.dekont.fatura" %}</td><td>{{ payment.billing_name }} · {{ payment.billing_phone }}<br><span style="color:#6b7773;font-size:12px">{{ payment.billing_address }}</span></td></tr>
+</table>{% elif manual_payment %}<h3 style="margin:20px 0 8px;font-size:15px">{% t "eposta.dekont.islem" %}</h3>
+<table style="border-collapse:collapse;font-size:14px">
+<tr><td style="padding:4px 18px 4px 0;color:#6b7773">{% t "eposta.dekont.yontem" %}</td><td>{% t "eposta.dekont.elden" %} · {{ manual_method }}</td></tr>
+</table>{% endif %}
+<p style="margin:18px 0 12px">{% t "eposta.dekont.takip" %}</p>
+<p style="margin:0 0 16px"><a href="{{ login_url }}" style="display:inline-block;background:#0b7a75;color:#fff;text-decoration:none;font-weight:600;padding:10px 20px;border-radius:8px">{% t "eposta.ortak.musteri_girisi" %}</a></p>
+<p style="color:#6b7773;font-size:13px">{% t "eposta.dekont.alt" %}</p></div>

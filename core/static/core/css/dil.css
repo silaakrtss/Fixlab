@@ -1,0 +1,33 @@
+/* Dil seçici (TR / EN): core/templates/core/_dil_secici.html */
+.dil-sec{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #d9e0e6;border-radius:999px;background:#fff;
+  font:600 13px/1 var(--font, system-ui, sans-serif);flex:0 0 auto}
+.dil-sec a{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;padding:0 8px;border-radius:999px;
+  color:#4a5a67;text-decoration:none;transition:background .15s,color .15s}
+.dil-sec a:hover{color:#0b7a75}
+.dil-sec a.is-active{background:#0b7a75;color:#fff}
+.dil-sec a:focus-visible{outline:2px solid #0b7a75;outline-offset:2px}
+html[data-theme="dark"] .dil-sec{background:#16212a;border-color:#2b3a46}
+html[data-theme="dark"] .dil-sec a{color:#a9b7c3}
+html[data-theme="dark"] .dil-sec a:hover{color:#5fc9bf}
+html[data-theme="dark"] .dil-sec a.is-active{background:#0b7a75;color:#fff}
+
+/* Şifre belirleme ekranı (base_auth): kartın sağ üstünde */
+.dil-ust{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+
+/* Giriş sayfalarının üst şeridinde: sağdaki düğmeyle yan yana */
+.dil-sag{display:flex;align-items:center;gap:12px}
+.lp-head .dil-sag,.cp-fixed .cp-head .dil-sag{position:absolute;right:49px;top:50%;transform:translateY(-50%)}
+.dil-sag .lp-switch,.dil-sag .cp-head-link{position:static;transform:none}
+@media (max-width:900px){
+  .lp-head .dil-sag,.cp-fixed .cp-head .dil-sag{right:16px;gap:8px}
+}
+@media (max-width:520px){
+  .dil-sec a{min-width:30px;height:26px;padding:0 6px;font-size:12px}
+}
+/* Dar telefonlar: logo + sağdaki düğme + dil seçici üst üste binmesin diye hepsi biraz küçülür */
+@media (max-width:480px){
+  .lp-logo-link,.cp-fixed .cp-logo-link{left:12px;top:12px}
+  .lp-logo,.cp-fixed .cp-logo{width:92px;height:36px}
+  .lp-head .dil-sag,.cp-fixed .cp-head .dil-sag{right:12px;gap:6px}
+  .dil-sag .lp-switch,.dil-sag .cp-head-link{height:34px;padding:0 10px;font-size:13px}
+}

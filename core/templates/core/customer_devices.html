@@ -1,0 +1,14 @@
+{% extends "core/base_customer_app.html" %}{% load dil %}
+{% block title %}{% t "musteri.cihazlarim.servis_kayitlarim" %}{% endblock %}
+{% block crumb %}{% t "musteri.cihazlarim.servis_kayitlarim" %}{% endblock %}
+{% block content %}
+<h1 class="pt-h1">{% t "musteri.cihazlarim.servis_kayitlarim_2" %}</h1>
+<p class="pt-lead">{% if query %}{% t "musteri.cihazlarim.icin_sonuc" query=query devices=devices|length %}{% else %}{% t "musteri.cihazlarim.hesabiniza_bagli_tum_servis_kayitlari" %}{% endif %}</p>
+<section class="pt-panel">
+  {% for device in devices %}{% include "core/_device_card.html" %}
+  {% empty %}
+  <div class="pt-empty">{% if query %}{% t "musteri.cihazlarim.aramanizla_eslesen_bir_kayit_bulunamadi" %}{% else %}{% t "musteri.cihazlarim.henuz_servis_kaydiniz_yok_cihaz" %}{% endif %}</div>
+  {% endfor %}
+</section>
+<p><a class="pt-btn" href="{% url 'core:customer_home' %}">{% t "musteri.cihazlarim.ana_sayfaya_don" %}</a></p>
+{% endblock %}

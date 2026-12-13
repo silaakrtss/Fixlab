@@ -1,0 +1,82 @@
+Ollama'ya bağlanıldı: https://flavorful-untrained-bonelike.ngrok-free.dev  (sunucudaki model sayısı: 2)
+Test istekleri hazırlanıyor (uygulamadaki gibi anonimleştirilerek)…
+C:\Users\silak\OneDrive\Masaüstü\fixlab-tam-proje\fixlab\.venv\Lib\site-packages\spacy\util.py:979: UserWarning: [W094] Model 'tr_core_news_trf' (3.4.2) specifies an under-constrained spaCy version requirement: >=3.8.0. This can lead to compatibility problems with older versions, or as new spaCy versions are released, because the model may say it's compatible when it's not. Consider changing the "spacy_version" in your meta.json to a version range, with a lower and upper pin. For example: >=3.8.18,<3.9.0
+  warnings.warn(warn_msg)
+Sonuç dosyası (her görevden sonra kaydedilir): llm_karsilastirma\sonuc_20261204_1820.json
+
+[1/1] kimi-vl:a3b-instruct-q4_K_M
+
+    (bağlantı koptu: ConnectionError; 3 sn sonra tekrar deneniyor 1/3)
+    (bağlantı koptu: ConnectionError; 10 sn sonra tekrar deneniyor 2/3)
+    (bağlantı koptu: ConnectionError; 20 sn sonra tekrar deneniyor 3/3)
+  ⚠ Sunucuya ulaşılamıyor (ConnectionError). Kaggle oturumu kapanmış olabilir: Kaggle'da Run → Run All yapın.
+    Komut bekliyor; sunucu dönünce kaldığı yerden devam edecek (en fazla 120 dk).
+  ✓ Sunucu geri geldi, devam ediliyor.
+  belleğe yüklendi (0.0 sn) · fotoğraf desteği: bilinmiyor
+  [1/54] V01 Dizüstü bilgisayar · Lenovo ThinkPad T48  tür ✗✗✓  uzmanlık ✓✓✓
+  [2/54] V02 Dizüstü bilgisayar · HP Pavilion 15  tür ✗✗✗  uzmanlık ✗✗✗
+  [3/54] V03 Dizüstü bilgisayar · Asus VivoBook 15  tür ✗✗✗  uzmanlık ✗✗✗
+  [4/54] V04 Telefon · Samsung Galaxy A54  tür ✓✓✓  uzmanlık ✗✗✗
+  [5/54] V05 Dizüstü bilgisayar · Dell G15  tür ✓✓✗  uzmanlık ✗✓✓
+  [6/54] V06 Dizüstü bilgisayar · Apple MacBook Air M  tür ✓✓✗  uzmanlık ✗✗✗
+  [7/54] V07 Telefon · iPhone 13  tür ✗✗✗  uzmanlık ✗✗✗
+  [8/54] V08 Dizüstü bilgisayar · Acer Aspire 5  tür ✓✓✓  uzmanlık ✗✓✗
+  [9/54] V09 Yazıcı · Canon PIXMA G3410  tür ✗✗✗  uzmanlık ✗✓✓
+  [10/54] V10 Dizüstü bilgisayar · Lenovo IdeaPad 3  tür ✓✓✓  uzmanlık ✗✓✓
+  [11/54] V11 Tablet · Samsung Galaxy Tab S6  tür ✓✓✓  uzmanlık ✗✗✓
+  [12/54] V12 Masaüstü bilgisayar · Kasa (Intel i5)  tür ✗✗✗  uzmanlık ✗✗✗
+  [13/54] V13 Telefon · Xiaomi Redmi Note 12  tür ✗✓✓  uzmanlık ✓✓✓
+  [14/54] V14 Dizüstü bilgisayar · HP EliteBook 840  tür ✓✓✓  uzmanlık ✓✓✓
+  [15/54] V15 Masaüstü bilgisayar · Kasa (Ryzen 5)  tür ✓✓✓  uzmanlık ✓✓✗
+  [16/54] V16 Telefon · Samsung Galaxy S21  tür ✗✗✗  uzmanlık ✗✗✗
+  [17/54] V17 Dizüstü bilgisayar · MSI Katana 15  tür ✗✗✓  uzmanlık ✗✗✗
+  [18/54] V18 Telefon · iPhone 11  tür ✓✓✓  uzmanlık ✓✓✓
+  [19/54] V19 Dizüstü bilgisayar · Lenovo Legion 5  tür ✓✓✓  uzmanlık ✓✓✓
+  [20/54] V20 Tablet · iPad 9. nesil  tür ✓✗✓  uzmanlık ✗✗✗
+  [21/54] V21 Dizüstü bilgisayar · Asus TUF Gaming F15  tür ✗✗✓  uzmanlık ✗✗✗
+  [22/54] V22 Yazıcı · HP LaserJet Pro M15a  tür ✗✗✗  uzmanlık ✓✗✓
+  [23/54] V23 Telefon · Huawei P30  tür ✓✗✓  uzmanlık ✓✓✓
+  [24/54] V24 Masaüstü bilgisayar · HP All-in-One 24  tür ✓✓✓  uzmanlık ✓✓✗
+  [25/54] V25 Dizüstü bilgisayar · Dell Inspiron 15 35  tür ✓✓✓  uzmanlık ✗✗✗
+  [26/54] V26 Telefon · Oppo A78  tür ✗✗✗  uzmanlık ✓✓✓
+  [27/54] V27 Dizüstü bilgisayar · Apple MacBook Pro 2  tür ✓✓✓  uzmanlık ✓✓✓
+  [28/54] V28 Masaüstü bilgisayar · Kasa (Intel i7)  tür ✗✗✓  uzmanlık ✓✓✓
+  [29/54] V29 Oyun konsolu · PlayStation 5  tür ✓✓✓  uzmanlık ✗✓✓
+  [30/54] V30 Televizyon · Samsung 55" LED TV  tür ✓✓✓  uzmanlık ✓✓✓
+  [31/54] F:ekran_1.jpg ekran_1.jpg  tür ✓✗✗
+  [32/54] F:ekran_2.jpg ekran_2.jpg  tür ✓✓✓
+  [33/54] F:ekran_3.jpg ekran_3.jpg  tür ✓✓✓
+  [34/54] F:kirik_1.jpg kirik_1.jpg  tür ✓✓✓
+  [35/54] F:kirik_2.jpg kirik_2.jpg  tür ✓✓✓
+  [36/54] F:sisme_1.jpg sisme_1.jpg  tür ✗✗✗
+  [37/54] F:sisme_2.jpg sisme_2.jpg  tür ✗✗✗
+  [38/54] F:sivi_1.jpg sivi_1.jpg  tür ✗✗✗
+  [39/54] F:tus_1.jpg tus_1.jpg  tür ✗✗✗
+  [40/54] F:tus_2.jpg tus_2.jpg  tür ✗✗✗
+  [41/54] F:yanik_1.jpg yanik_1.jpg  tür ✗✗✗
+  [42/54] F:yanik_2.jpg yanik_2.jpg  tür ✗✗✗
+  [43/54] M01 Lenovo ThinkPad T480 dizüstü  müşteri yanıtı ✓
+  [44/54] M02 HP Pavilion 15 dizüstü  müşteri yanıtı ✓
+  [45/54] M03 Samsung Galaxy A54 telefon  müşteri yanıtı ✓
+  [46/54] M04 Lenovo IdeaPad 3 dizüstü  müşteri yanıtı ✓
+  [47/54] M05 Kasa masaüstü bilgisayar  müşteri yanıtı ✓
+  [48/54] M06 iPhone 11 telefon  müşteri yanıtı ✓
+  [49/54] M07 Dell Inspiron dizüstü  müşteri yanıtı ✓
+  [50/54] M08 PlayStation 5 konsol  müşteri yanıtı ✓
+  [51/54] T01 Dizüstü bilgisayar · HP EliteBook 840  teknisyen yanıtı ✓
+  [52/54] T02 Dizüstü bilgisayar · Lenovo ThinkPad T48  teknisyen yanıtı ✓
+  [53/54] T03 Dizüstü bilgisayar · HP Pavilion 15  teknisyen yanıtı ✓
+  [54/54] T04 Oyun konsolu · PlayStation 5  teknisyen yanıtı ✓
+  bitti: tür %58.9, uzmanlık %51.1, fotoğraf %36.1, kurallar %100.0, tutarlılık %23.3, yanıt 2.44 sn, zaman aşımı/hata: 0
+
+Rapor: llm_karsilastirma\sonuc_20261204_1820.md
+Tablo (Excel): llm_karsilastirma\sonuc_20261204_1820.csv
+Tüm yanıtlar: llm_karsilastirma\sonuc_20261204_1820.json
+Kör değerlendirme (insan puanı için): llm_karsilastirma\kor_degerlendirme_20261204_1820.csv
+  qwen4:35b-a3b-q4_K_M             puan: 93.1   Kaggle 2x T4   tamamlandı
+  gemma3:12b                       puan: 90.7   Kaggle 2x T4   tamamlandı
+  qwen3.8:27b                      puan: 89.8   Kaggle 2x T4   tamamlandı
+  glm-4.7-flash:q4_K_M             puan: 76.1   Kaggle 2x T4   tamamlandı
+  kimi-vl:a3b-instruct-q4_K_M      puan: 64.4   Kaggle 2x T4   tamamlandı
+  inkling-2-mini:26b-a5b           puan: 58.2   Kaggle 2x T4   tamamlandı
+  deepseek-r1:14b                  puan: 11.6   Kaggle 2x T4   tamamlandı

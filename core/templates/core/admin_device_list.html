@@ -1,0 +1,77 @@
+{% extends "core/base_app.html" %}{% load dil %}
+{% load static %}
+{% block title %}{% t "admin.tum_cihazlar.tum_cihazlar" %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'core/css/newdevices.css' %}?v=4"><link rel="stylesheet" href="{% static 'core/css/admin_devices.css' %}?v=1">{% endblock %}
+{% block bell %}{% endblock %}
+{% block content %}
+<div class="ad nd">
+  <div class="ad-bellrow">{% include "core/_notify_bell.html" %}</div>
+  <div class="ad-head">
+    <div><h1>{% t "admin.tum_cihazlar.tum_cihazlar" %}</h1><p>{% t "admin.tum_cihazlar.tum_servis_kayitlari" %}</p></div>
+    <a class="ad-btn ad-btn-primary" href="{% url 'core:admin_device_create' %}">{% t "admin.tum_cihazlar.yeni_cihaz_kaydi" %}</a>
+  </div>
+
+  <form class="nd-filter" method="get" id="ad-filter" role="search">
+    <label class="sr-only" for="ad-q">{% t "admin.tum_cihazlar.ara" %}</label>
+    <input type="search" id="ad-q" name="q" value="{{ q }}" placeholder="{% t 'admin.tum_cihazlar.takip_kodu_musteri_veya_cihaz' %}" maxlength="100" autocomplete="off">
+    <label class="sr-only" for="ad-status">{% t "admin.tum_cihazlar.durum" %}</label>
+    <select id="ad-status" name="status">
+      <option value="">{% t "admin.tum_cihazlar.tum_durumlar" %}</option>
+      {% for value, label in status_choices %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <label class="sr-only" for="ad-tech">{% t "admin.tum_cihazlar.teknisyen" %}</label>
+    <select id="ad-tech" name="tech">
+      <option value="">{% t "admin.tum_cihazlar.tum_teknisyenler" %}</option>
+      {% for t in technicians %}<option value="{{ t.pk }}" {% if tech == t.pk|stringformat:"d" %}selected{% endif %}>{{ t.display_name }}{% if not t.is_active %} {% t "admin.tum_cihazlar.pasif" %}{% endif %}</option>{% endfor %}
+      <option value="none" {% if tech == 'none' %}selected{% endif %}>{% t "admin.tum_cihazlar.atanmamis" %}</option>
+    </select>
+    <noscript><button class="nd-go" type="submit">{% t "admin.tum_cihazlar.filtrele" %}</button></noscript>
+  </form>
+
+  <section class="nd-card" aria-label="{% t 'admin.tum_cihazlar.tum_cihazlar_listesi' %}">
+    {% if devices %}
+    <div class="nd-scroll"><table class="nd-table ad-table">
+      <thead><tr><th>{% t "admin.tum_cihazlar.takip_kodu" %}</th><th>{% t "admin.tum_cihazlar.musteri" %}</th><th>{% t "admin.tum_cihazlar.cihaz" %}</th><th>{% t "admin.tum_cihazlar.teknisyen" %}</th><th>{% t "admin.tum_cihazlar.durum" %}</th><th>{% t "admin.tum_cihazlar.tarih" %}</th><th><span class="sr-only">{% t "admin.tum_cihazlar.islem" %}</span></th></tr></thead>
+      <tbody>
+      {% for d in devices %}
+        <tr>
+          <td class="nd-code">{{ d.tracking_id }}</td>
+          <td>{{ d.customer_name }}</td>
+          <td>{{ d.brand }} {{ d.model }}</td>
+          {% if d.technician %}<td>{{ d.technician.display_name }}</td>{% else %}<td class="ad-muted">—</td>{% endif %}
+          <td><span class="ad-pill ad-pill-{{ d.pill_tone }}">{{ d.pill_label }}</span></td>
+          <td class="nd-date">{{ d.date_label }}</td>
+          <td class="nd-op"><a class="ad-detail" href="{% url 'core:admin_device_detail' d.pk %}">{% t "admin.tum_cihazlar.detay" %}</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% elif filtered %}
+    <p class="nd-empty">{% t "admin.tum_cihazlar.aramaniza_uyan_cihaz_kaydi_bulunamadi" %}</p>
+    {% else %}
+    <p class="nd-empty">{% t "admin.tum_cihazlar.henuz_cihaz_kaydi_yok_yeni" %}</p>
+    {% endif %}
+  </section>
+
+  <div class="ad-foot">
+    <span>{% t "admin.tum_cihazlar.toplam_kayit" total=total %}</span>
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="ad-pages" aria-label="{% t 'admin.tum_cihazlar.sayfalar' %}">
+      {% if page_obj.has_previous %}<a href="?{% if keep_query %}{{ keep_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="{% t 'admin.tum_cihazlar.onceki_sayfa' %}">‹</a>{% endif %}
+      {% for n in page_numbers %}
+        {% if n is None %}<span class="is-gap" aria-hidden="true">…</span>
+        {% elif n == page_obj.number %}<span class="is-current" aria-current="page">{{ n }}</span>
+        {% else %}<a href="?{% if keep_query %}{{ keep_query }}&amp;{% endif %}page={{ n }}">{{ n }}</a>{% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}<a href="?{% if keep_query %}{{ keep_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="{% t 'admin.tum_cihazlar.sonraki_sayfa' %}">›</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</div>
+<script>
+(function(){
+  var f=document.getElementById('ad-filter');if(!f)return;
+  ['ad-status','ad-tech'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){f.submit();});});
+})();
+</script>
+{% endblock %}

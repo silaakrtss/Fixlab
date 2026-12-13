@@ -1,0 +1,149 @@
+{% load static dil %}<!doctype html>
+<html lang="{{ dil }}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% t "iletisim.sayfa.baslik" %} · FIXLAB</title>
+<meta name="description" content="{% t 'iletisim.sayfa.aciklama' %}">
+{% include "core/_favicon.html" %}
+{% include "core/_fonts.html" %}
+<link rel="stylesheet" href="{% static 'core/css/landing.css' %}?v=11">
+<link rel="stylesheet" href="{% static 'core/css/dil.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'core/css/contact.css' %}?v=3">
+</head><body class="ld">
+<header class="ld-header">
+  <div class="ld-wrap ld-bar">
+    <a href="{% url 'core:landing' %}" class="ld-logo" aria-label="{% t 'ortak.ana_sayfa_link' %}"><img src="{% static 'core/images/logo.png' %}" width="126" height="49" alt="{% t 'ortak.logo_alt' %}"></a>
+    <div class="ld-actions ct-actions">
+      {% include "core/_dil_secici.html" %}
+      <a class="ld-btn ld-btn-line" href="{% url 'core:landing' %}">{% t "iletisim.sayfa.ana_sayfaya_don" %}</a>
+    </div>
+  </div>
+</header>
+
+<main class="ct">
+  <section class="ct-hero">
+    <div class="ld-wrap ct-hero-in">
+      <span class="ct-eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>{% t "iletisim.sayfa.ust_baslik" %}</span>
+      <h1 class="ld-serif">{% t "iletisim.sayfa.baslik" %}</h1>
+      <p>{% t "iletisim.sayfa.giris" %}</p>
+    </div>
+  </section>
+
+  <div class="ld-wrap ct-grid">
+    <aside class="ct-side">
+      <ul class="ct-info">
+        <li>
+          <span class="ct-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span>
+          <div><h2>{% t "iletisim.sayfa.k_uyelik" %}</h2><p>{% t "iletisim.sayfa.madde_uyelik" %}</p></div>
+        </li>
+        <li>
+          <span class="ct-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+          <div><h2>{% t "iletisim.sayfa.k_cevap" %}</h2><p>{% t "iletisim.sayfa.madde_cevap" %}</p></div>
+        </li>
+        <li>
+          <span class="ct-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <div><h2>{% t "iletisim.sayfa.k_cihaz" %}</h2><p>{% t "iletisim.sayfa.madde_cihaz" %}</p>
+            <a class="ct-link" href="{% url 'core:customer_device_lookup' %}">{% t "iletisim.sayfa.sorgula_link" %} <span aria-hidden="true">→</span></a></div>
+        </li>
+      </ul>
+      {% if SUPPORT_PHONE %}
+      <a class="ct-call" href="tel:{{ SUPPORT_PHONE_TEL }}">
+        <span class="ct-ico ct-ico-light" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
+        <span><small>{% t "iletisim.sayfa.k_telefon" %} · {% t "iletisim.sayfa.acil_telefon" %}</small><b>{{ SUPPORT_PHONE }}</b>{% if SERVICE_HOURS %}<small>{{ SERVICE_HOURS }}</small>{% endif %}</span>
+      </a>
+      {% endif %}
+    </aside>
+
+    <section class="ct-card" aria-labelledby="ct-form-title">
+      {% if sent %}
+      <div class="ct-ok" role="status">
+        <svg class="ct-check" width="72" height="72" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none"/><path fill="none" d="m15 27 7 7 15-16"/></svg>
+        <h2 id="ct-form-title">{% t "iletisim.sayfa.gonderildi_baslik" %}</h2>
+        <p>{% t "iletisim.sayfa.gonderildi_metin" %}</p>
+        <div class="ct-ok-actions">
+          <a class="ld-btn ld-btn-line" href="{% url 'core:contact' %}">{% t "iletisim.sayfa.yeni_mesaj" %}</a>
+          <a class="ld-btn ld-btn-fill" href="{% url 'core:landing' %}">{% t "iletisim.sayfa.ana_sayfaya_don" %}</a>
+        </div>
+      </div>
+      {% else %}
+      <div class="ct-card-head">
+        <h2 id="ct-form-title">{% t "iletisim.sayfa.form_baslik" %}</h2>
+        <p>{% t "iletisim.sayfa.form_alt" %}</p>
+      </div>
+      {% if form.non_field_errors %}<div class="ct-alert" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <fieldset class="ct-topics{% if form.subject.errors %} has-error{% endif %}">
+          <legend>{% t "iletisim.form.konu" %} <span class="ct-req" aria-hidden="true">*</span></legend>
+          <div class="ct-topic-list">
+            {% for value, label in form.fields.subject.choices %}
+            <label class="ct-topic">
+              <input type="radio" name="subject" value="{{ value }}"{% if form.subject.value == value or not form.subject.value and forloop.first %} checked{% endif %}>
+              <span class="ct-topic-box">
+                {% if value == "genel" %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                {% elif value == "cihaz" %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+                {% elif value == "fiyat" %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>
+                {% elif value == "sikayet" %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+                {% else %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>{% endif %}
+                {{ label }}
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+          {% if form.subject.errors %}<div class="ct-err">{{ form.subject.errors.0 }}</div>{% endif %}
+        </fieldset>
+
+        <div class="ct-row">
+          <div class="ct-field{% if form.name.errors %} has-error{% endif %}">
+            <label for="ct-name">{% t "iletisim.form.ad" %} <span class="ct-req" aria-hidden="true">*</span></label>
+            <div class="ct-input">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input id="ct-name" name="name" type="text" maxlength="100" autocomplete="name" required value="{{ form.name.value|default_if_none:'' }}"{% if form.name.errors %} aria-invalid="true" aria-describedby="ct-name-err"{% endif %}>
+            </div>
+            {% if form.name.errors %}<div class="ct-err" id="ct-name-err">{{ form.name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="ct-field{% if form.email.errors %} has-error{% endif %}">
+            <label for="ct-email">{% t "iletisim.form.eposta" %} <span class="ct-req" aria-hidden="true">*</span></label>
+            <div class="ct-input">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              <input id="ct-email" name="email" type="email" maxlength="254" autocomplete="email" required value="{{ form.email.value|default_if_none:'' }}" aria-describedby="{% if form.email.errors %}ct-email-err{% else %}ct-email-hint{% endif %}"{% if form.email.errors %} aria-invalid="true"{% endif %}>
+            </div>
+            {% if form.email.errors %}<div class="ct-err" id="ct-email-err">{{ form.email.errors.0 }}</div>{% else %}<div class="ct-hint" id="ct-email-hint">{% t "iletisim.form.eposta_ipucu" %}</div>{% endif %}
+          </div>
+        </div>
+        <div class="ct-field ct-field-half{% if form.phone.errors %} has-error{% endif %}">
+          <label for="ct-phone">{% t "iletisim.form.telefon" %} <span class="ct-opt">{% t "iletisim.form.istege_bagli" %}</span></label>
+          <div class="ct-input">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
+            <input id="ct-phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="{% t 'musteri.cihaz_kaydi.5xx_xxx_xx_xx' %}" value="{{ form.phone.value|default_if_none:'' }}"{% if form.phone.errors %} aria-invalid="true" aria-describedby="ct-phone-err"{% endif %}>
+          </div>
+          {% if form.phone.errors %}<div class="ct-err" id="ct-phone-err">{{ form.phone.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="ct-field{% if form.message.errors %} has-error{% endif %}">
+          <label for="ct-message">{% t "iletisim.form.mesaj" %} <span class="ct-req" aria-hidden="true">*</span></label>
+          <div class="ct-area">
+            <textarea id="ct-message" name="message" rows="6" minlength="10" maxlength="3000" required{% if form.message.errors %} aria-invalid="true" aria-describedby="ct-message-err"{% endif %}>{{ form.message.value|default_if_none:'' }}</textarea>
+            <span class="ct-count" data-for="ct-message" aria-hidden="true"></span>
+          </div>
+          {% if form.message.errors %}<div class="ct-err" id="ct-message-err">{{ form.message.errors.0 }}</div>{% endif %}
+        </div>
+        {# Bal küpü: ekran okuyucudan ve görüntüden gizli; yalnızca botlar doldurur #}
+        <div class="ct-hp" aria-hidden="true"><label for="ct-website">Website</label><input id="ct-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="ct-consent{% if form.consent.errors %} has-error{% endif %}">
+          <label><input type="checkbox" name="consent" value="1" required{% if form.consent.value %} checked{% endif %}>
+            <span>{% t "iletisim.form.onay_metni" %} <a href="{% url 'core:customer_privacy' %}#s9" target="_blank" rel="noopener">{% t "iletisim.form.aydinlatma_link" %}</a></span></label>
+          {% if form.consent.errors %}<div class="ct-err">{{ form.consent.errors.0 }}</div>{% endif %}
+          <p class="ct-legal">{% t "iletisim.form.kayit_bilgisi" gun=retention_days %}</p>
+        </div>
+        <div class="ct-foot">
+          <span class="ct-safe"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>{% t "iletisim.sayfa.guvenli" %}</span>
+          <button class="ld-btn ld-btn-fill ct-submit" type="submit">{% t "iletisim.form.gonder" %}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button>
+        </div>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+</main>
+<script src="{% static 'core/js/phone.js' %}?v=1" defer></script>
+<script src="{% static 'core/js/contact.js' %}?v=2" defer></script>
+</body></html>

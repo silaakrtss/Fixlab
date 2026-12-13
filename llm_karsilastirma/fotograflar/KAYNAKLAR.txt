@@ -1,0 +1,50 @@
+Fotoğraf testi kaynakları (Wikimedia Commons, serbest lisanslı; 1024 px küçültülmüş kopyalar).
+Lisanslar ad verilmesini gerektirir; bu dosyayı fotoğraflarla birlikte tutun.
+
+ekran_1.jpg  —  Kırık telefon ekranı
+    Kaynak: https://commons.wikimedia.org/wiki/File:Smartphone_cracked_screen.jpg
+    Yazar: Sygmoral  ·  Lisans: CC BY-SA 4.0
+
+ekran_2.jpg  —  Paramparça telefon ekranı
+    Kaynak: https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S2_shattered_screen.jpg
+    Yazar: Ashwin Kumar from Bangalore, India  ·  Lisans: CC BY-SA 2.0
+
+ekran_3.jpg  —  Dizüstü LCD panelinde basınç/kırık lekesi
+    Kaynak: https://commons.wikimedia.org/wiki/File:LCD_Crack_of_Laptop_Computer.jpg
+    Yazar: Mr.ちゅらさん  ·  Lisans: CC0
+
+kirik_1.jpg  —  iPhone arka camı çatlak
+    Kaynak: https://commons.wikimedia.org/wiki/File:IPhone_XS_back_gold_cracked_glass.jpg
+    Yazar: 茅野ふたば  ·  Lisans: CC BY-SA 4.0
+
+kirik_2.jpg  —  Ezilmiş dizüstü (kasa, klavye, ekran)
+    Kaynak: https://commons.wikimedia.org/wiki/File:Broken_laptop_20180322.jpg
+    Yazar: Santeri Viinamäki  ·  Lisans: CC BY-SA 4.0
+
+sivi_1.jpg  —  Devre kartında oksitlenme / korozyon
+    Kaynak: https://commons.wikimedia.org/wiki/File:PCB_corrosion.jpg
+    Yazar: Binarysequence  ·  Lisans: CC BY-SA 3.0
+
+sisme_1.jpg  —  MacBook Pro şişmiş batarya
+    Kaynak: https://commons.wikimedia.org/wiki/File:Macbook_Pro_15inch_swollen_battery.jpg
+    Yazar: flickr user sparti24  ·  Lisans: CC BY-SA 2.0
+
+sisme_2.jpg  —  Şişmiş telefon bataryası (yandan)
+    Kaynak: https://commons.wikimedia.org/wiki/File:20250807_200849_Swollen_Samsung_battery,_side.jpg
+    Yazar: Saimmx  ·  Lisans: CC0
+
+yanik_1.jpg  —  Yanmış USB şarj adaptörü içi
+    Kaynak: https://commons.wikimedia.org/wiki/File:Burnt_out_Sansai_USB_charger_20190728-001.jpg
+    Yazar: Gary Houston  ·  Lisans: CC0
+
+yanik_2.jpg  —  Kartta yanmış parçalar
+    Kaynak: https://commons.wikimedia.org/wiki/File:Burnt_tantalum_capacitor_(23432017144).jpg
+    Yazar: htomari  ·  Lisans: CC BY-SA 2.0
+
+tus_1.jpg  —  Yerinden çıkmış klavye tuşu
+    Kaynak: https://commons.wikimedia.org/wiki/File:Broken_key_I_on_QWERTY_keyboard.jpg
+    Yazar: Kotivalo  ·  Lisans: CC BY-SA 4.0
+
+tus_2.jpg  —  Eksik ve kırık klavye tuşları
+    Kaynak: https://commons.wikimedia.org/wiki/File:Dell_XPS_replacement_keyboard_with_broken_%22C%22_key.jpg
+    Yazar: Andy Mabbett  ·  Lisans: CC BY-SA 4.0

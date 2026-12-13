@@ -1,0 +1,10 @@
+{% autoescape off %}{{ body }}
+
+-----
+{{ quote_title }}
+{% for line in quote.splitlines %}> {{ line }}
+{% endfor %}
+{{ footer }}
+
+{{ company }} · {{ site_url }}
+{% endautoescape %}
