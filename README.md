@@ -1,6 +1,37 @@
-# FIXLAB — PostgreSQL + LDAP ile çalıştırma
+# FIXLAB — Teknik Servis Yönetim Sistemi · 2. hafta
 
-## Mimari (hocaya anlatım özeti)
+> Bu branch projenin **2. hafta** sonundaki hâlidir. Her haftanın son hâli ayrı bir branch'te durur:
+> `1.hafta` → `2.hafta` → `3.hafta` → `4.hafta` → `5.hafta`.
+
+Django tabanlı teknik servis yönetim sistemi. 2. haftada kimlik bilgileri LDAP'a, uygulama verisi PostgreSQL'e taşındı;
+müşteri portalı, cihaz kayıt ve kargo akışı, stok deposu, bildirimler ve personel yönetimi eklendi.
+
+## 2. haftada yapılanlar
+
+**Altyapı**
+- Kullanıcı bilgileri ve şifreler **OpenLDAP**'ta, uygulama verisi **PostgreSQL**'de (`docker-compose.yml` ile tek komutla açılır).
+  Kod: `core/directory.py`, `core/ldap_backend.py`, `core/accounts.py`; komutlar `ldap_bootstrap`, `ldap_check`.
+- Eski SQLite verisini PostgreSQL'e taşıma aracı: `tools/sqlite_to_postgres.py`.
+
+**Müşteri portalı** (`/musteri/`)
+- Karşılama sayfası, üye olma (e-posta doğrulama kodlu), giriş, profil, yardım, gizlilik ve şartlar sayfaları.
+- Cihaz kaydı (fotoğraf/video yükleme), `TS-YYYY-NNNN` takip kodu ve kayıt e-postası, kayıtlarım, cihaz sorgulama (zaman çizelgesi).
+- Kargo akışı: kargo kodu oluşturma, «teslim sağlanmadı» bildirimi, iptal, «ürünü teslim aldım» (e-postadaki imzalı bağlantıyla da).
+
+**Yönetici paneli** (`/panel/`)
+- Cihazlar: Tüm cihazlar (arama, süzgeç, sayfalama), Yeni kayıtlar, servise getirilen cihazı müşteri adına kaydetme,
+  «Detay ve ata» (teknisyenler iş yüküne göre sıralı, izindeki teknisyen seçilemez).
+- Stok Depo: parça ekleme/düzenleme/silme (kullanılmış parça arşivlenir), stok girişi, hareket kaydı.
+- Personel Yönetimi: izin takvimi, izin ver/düzenle/iptal, silme (geçmişi olan hesap pasife alınır).
+- Bildirimlerim: parça ve izin taleplerini panelden onaylama/reddetme, bildirim tercihleri.
+
+**Herkes**
+- Zil bildirimleri ve tarayıcı bildirimi (sekme açıkken 15 sn'de bir yoklanır), açık/koyu tema.
+- Şifre sıfırlama (müşteri ve personel): e-posta → doğrulama kodu → yeni şifre.
+- Teknisyen cihaz ekranı ve işlem kaydı; ad/soyad alanlarında yalnızca harf, telefon biçim kontrolü.
+- Testler 18'den 317'ye çıktı (`core/tests_directory.py`: sahte LDAP ile dizin testleri).
+
+## Mimari: PostgreSQL + LDAP
 
 | Ne | Nerede tutulur |
 |---|---|
@@ -34,7 +65,13 @@ pip install -r requirements.txt
 docker compose up -d
 docker compose ps               (iki servis "running" olmalı: fixlab-postgres ve fixlab-ldap; ilk açılış 1 dakika sürebilir)
 ```
-Ayarlar `.env` dosyasında hazırdır (`DB_ENGINE=postgres`, `LDAP_ENABLED=1`).
+Proje klasöründe `.env` adlı bir dosya oluşturup şu iki satırı yazın (diğer bağlantı ayarlarının varsayılanları
+`docker-compose.yml` ile uyumludur):
+```
+DB_ENGINE=postgres
+LDAP_ENABLED=1
+```
+`.env` olmadan proje SQLite ve Django'nun kendi şifre sistemiyle çalışır (Docker gerekmez).
 
 **3) Veritabanını hazırla** — iki yoldan biri:
 
@@ -94,97 +131,3 @@ Testler hız için SQLite ve sahte (bellek içi) LDAP kullanır; PostgreSQL/LDAP
 * **Django yönetim sitesi (/django-admin/):** Yeni kullanıcı eklemek uygulamadaki gibi LDAP'a da yazar; ad/e-posta/telefon/rol düzenlemeleri LDAP'a yansıtılır. Oradaki "şifre değiştir" ekranı LDAP şifresini **değiştirmez** — şifre için uygulamadaki akışları kullanın.
 * **LDAP'ta doğrudan kullanıcı eklerseniz** (bir LDAP istemcisiyle), kullanıcı ilk girişinde veritabanında otomatik oluşur; rolü bulunduğu kutudan alır.
 * **Canlıya alırken:** `docker-compose.yml` ve `.env` içindeki varsayılan şifreleri değiştirin; LDAP bağlantısını `ldaps://` ya da `LDAP_START_TLS=1` ile şifreleyin; `.env` dosyasını paylaşmayın (içinde e-posta uygulama şifreniz var); `DJANGO_DEBUG=0` ve güçlü `DJANGO_SECRET_KEY` kullanın.
-
-
-## STOK_BILDIRIM_NOTLARI
-# FIXLAB · Stok Depo + Admin Bildirimlerim yaması
-
-Zip'teki dosyaları `fixlab/` klasörünün üzerine kopyalayın (aynı yollar), sonra:
-
-    python manage.py migrate        # 0005_stock_panel_notifications
-    python manage.py test core
-    python manage.py runserver
-
-`.env` ve `db.sqlite3` yamada yoktur.
-
-## Stok Depo (Admin)
-- /panel/stok/ liste · /panel/stok/yeni/ yeni parça · /panel/stok/<id>/ detay + stok girişi · /panel/stok/<id>/duzenle/ düzenle
-- Sil: hiç kullanılmamış parça silinir; cihazda kullanılmış / talebi olan parça arşivlenir (is_active=False).
-- Her adet değişimi StockMovement kaydı bırakır (giriş, düzeltme, çıkış) ve işlem kayıtlarına yazılır.
-
-## Bildirimlerim (Admin)
-- Zil, her admin sayfasında /bildirimler/ sayfasını açar; rozet ve sol menü sayısı canlı güncellenir.
-- Parça talebi: Django admin › Parça talepleri'nden (teknisyen ekranı hazır olana dek) açılır; admin panelinde Onayla → stoktan düşer,
-  cihaza parça olarak eklenir; Reddet → değişiklik yok. Teknisyene bildirim gider.
-- İzin talebi: Django admin › İzin talepleri'nde "Onay bekliyor" kaydı açılınca adminlere düşer; Onayla/Reddet panelden.
-- Bildirim tercihleri anahtarları zil, panel ve tarayıcı bildirimini filtreler (kayıt kullanıcıya özeldir).
-- "Tarayıcı bildirimleri" anahtarı izin ister; sekme açıkken 15 sn'de bir yoklanır (kapalıyken Web Push gerekir).
-
-
-# FIXLAB · Müşteri portalı yaması
-
-Bu zip'teki dosyaları kendi `fixlab/` klasörünüzün üzerine kopyalayın (aynı yollar), sonra:
-
-    python manage.py migrate
-    python manage.py test core
-    python manage.py runserver
-
-`.env` ve `db.sqlite3` dosyalarına dokunulmadı; yamada yoklar.
-
-## Bildirimler (tarayıcı seviyesinde)
-- Zil menüsünden "Tarayıcı bildirimlerini aç" ile izin verilir.
-- Sekme açıkken her 15 sn'de bir sunucu yoklanır (core/static/core/js/notify.js).
-- Sekme/tarayıcı tamamen kapalıyken bildirim GELMEZ; bunun için Web Push (service worker + pywebpush + HTTPS) gerekir.
-- Okunmamış bildirimler giriş yapınca zil rozetinde ve /bildirimler/ sayfasında görünür.
-
-## Durum / kargo değişikliklerini kim yapar?
-Şimdilik Django admin (/django-admin/ → Cihazlar). Durumu, tahmini ücreti/teslim tarihini,
-geri kargo takip kodunu değiştirip kaydedince müşteriye otomatik bildirim gider.
-
-## Şifre sıfırlama (müşteri + personel), zil kutusu, admin menüsü, Personel Yönetimi
-- Şifre sıfırlama 3 ayrı sayfa: e-posta → kod doğrulama → yeni şifre. Müşteri: /musteri/sifremi-unuttum/ · /musteri/kod-dogrula/ · /musteri/sifre-yenile/. Personel: /giris/sifremi-unuttum/ · /giris/kod-dogrula/ · /giris/sifre-yenile/.
-- Zil: tüm panellerde kutu açılır (son 6 bildirim) + «Tümünü görüntüle» → bildirimler sayfası.
-- Admin menüsü: Cihazlar alt öğeleri henüz geliştirilmediği için tıklanmaz; sayaçlar context_processors.admin_nav_counts() ile hesaplanır. Yeni kayıtlar sayfası: admin_new_devices (panel/cihazlar/yeni-kayitlar/); «Detay ve ata» sonra yapılacak, şimdilik tıklanmaz. Teknisyen atama: staffing.assign_device() + Device sinyalleri (atanma zamanı, bildirim); migration 0006 (assigned_at) — `python manage.py migrate` çalıştırın.
-- Personel Yönetimi: core/staffing.py (iş yükü, izin takvimi, izin ver/düzenle/iptal, sil→geçmişi varsa pasife al).
-
-## PostgreSQL + LDAP
-- Kimlik bilgileri (şifre dahil) LDAP'ta, uygulama verisi PostgreSQL'de. Ayrıntı ve kurulum: CALISTIRMA.md.
-- Yeni dosyalar: core/directory.py (LDAP katmanı), core/accounts.py (hesap/şifre servisi), core/ldap_backend.py,
-  komutlar ldap_bootstrap / ldap_check, docker-compose.yml, tools/sqlite_to_postgres.py, requirements.txt (ldap3, psycopg).
-- Signal'ler loaddata (raw) yüklemelerinde bildirim üretmez.
-
-## Yeni kayıt › «Detay ve ata», isim kısıtları, müşteri girişi ölçüleri
-- **Detay ve ata**: Yeni kayıtlar listesindeki buton artık `panel/cihazlar/yeni-kayitlar/<id>/` sayfasını açar (`views.admin_new_device_detail`,
-  şablon `admin_new_device_detail.html`). Cihaz/müşteri bilgileri, aşama çubuğu, işlem geçmişi, kayıt özeti, müşterinin önceki kayıtları ve «Teknisyene ata».
-- **Teknisyene ata**: teknisyenler açılır listede; her isim yanında «N aktif iş · uzmanlık alanı» görünür, liste Türkçe alfabeye göre A→Z sıralıdır
-  (`staffing.assignable_technicians`). Liste kapalıyken varsayılan olarak en az açık işi olan teknisyen seçili gelir (eşitlikte alfabetik ilk).
-  Pasif teknisyen listede yok; izindeki teknisyen listede görünür ama seçilemez.
-- Teknisyene yazılan not, teknisyenin bildirimine ve işlem kaydına eklenir (`assign_device(..., note="")`). Veritabanında yeni alan yok, migration gerekmez.
-- **Ad / soyad**: yalnızca harf (Türkçe harfler dahil) ve kelimeler arası boşluk. Sunucu: `forms.clean_person_name` (müşteri üye ol, personel ekle,
-  kargo alıcı adı). Tarayıcı: `static/core/js/names.js` (`data-name-only` olan alanlar; rakam/sembol yazılamaz, yapıştırılsa da atılır).
-- **Müşteri girişi**: görsel, panel, başlık, alan ve düğme ölçüleri personel girişiyle aynı (`customer.css` sonundaki `.cp-fixed` bloğu).
-- Testler: `python manage.py test core`
-
-## Bildirim tıklaması + teknisyen sıralaması (güncelleme)
-- Admin bildirimine (zil kutusu, tarayıcı bildirimi, panel) tıklanınca artık Django yönetimi değil **Bildirimler paneli** açılır (`views.notification_open`); bildirim okundu işaretlenir.
-  Bildirimler panelindeki kartlardan «Cihazı aç / Stok hareketini aç» bağlantıları kaldırıldı. Teknisyen ve müşteri bildirimleri eskisi gibi çalışır.
-- «Teknisyene ata» listesi artık **en az açık işi olandan en çok olana** sıralıdır; eşit iş sayısında ada göre A→Z. Varsayılan seçili olan listenin ilkidir
-  (en az işi olan). İzindeki teknisyenler listenin sonunda, seçilemez durumdadır. İş sayısı / uzmanlık yazıları değişmedi (`staffing.assignable_technicians`).
-
-
-## Cihazlar › Tüm cihazlar · Yeni cihaz kaydı · Kayıt oluşturuldu (yeni)
-- **Tüm cihazlar** (`panel/cihazlar/`, `views.admin_device_list`, şablon `admin_device_list.html`): tüm servis kayıtları; Takip kodu / Müşteri / Cihaz /
-  Teknisyen / Durum / Tarih / Detay sütunları, arama (çok sözcüklü), durum ve teknisyen süzgeci («Atanmamış» dahil), 10'arlı sayfalama, «Toplam N kayıt».
-  Soldaki menüde «Tüm cihazlar» artık gerçek bağlantıdır (Kargolanacaklar hâlâ «Yakında»).
-- **Yeni cihaz kaydı** (`panel/cihazlar/yeni/`, `views.admin_device_create`, `forms.AdminDeviceRegistrationForm`): yönetici servise getirilen cihazı müşteri adına kaydeder.
-  Alanlar: ad soyad, telefon, e-posta, kategori, marka, model, seri no (isteğe bağlı), müşterinin bildirdiği arıza, fotoğraf/video (gerçek yükleme; JPG/PNG/MP4/MOV), teknisyen.
-  Kayıt «Teslim alındı» durumunda açılır; takip kodu (`TS-YYYY-NNNN`) otomatik üretilir. Aynı e-postayla kayıtlı müşteri hesabı varsa kayıt o hesaba bağlanır.
-- **Teknisyen ata açılır listesi**: varsayılan olarak en az açık işi olan teknisyen seçili gelir; liste azdan çoğa sıralıdır, her satırda «N aktif iş · uzmanlık alanı» yazar
-  (`staffing.assignable_technicians`, «Teknisyene ata» kartıyla aynı görünüm). İzindeki teknisyen listede görünür ama seçilemez; en altta «Şimdilik atama yapma» vardır
-  (seçilirse kayıt «Yeni kayıtlar» listesinde atama bekler). Teknisyen seçilirse iş doğrudan teknisyenin paneline düşer ve teknisyene bildirim gider.
-- **Kayıt oluşturuldu** (`panel/cihazlar/<id>/olusturuldu/`): takip kodu + «Cihaz detayına git» / «Cihazlar listesini görüntüle». Takip kodu, mevcut
-  `utils.send_device_registered_email` ile müşteriye e-postalanır; gönderim başarısız olursa ekranda uyarı çıkar (başarılıymış gibi gösterilmez).
-- **Detay** (`panel/cihazlar/<id>/`, `views.admin_device_detail`): «Yeni kayıtlar › Detay ve ata» ile aynı şablon/gövde (`_device_detail_page`); her cihaz açılır,
-  teslim edilmiş / iptal / onarılamayan kayıtlarda atama kartı gizlenir. «Yeni kayıtlar» detay sayfası davranışı değişmedi (yalnızca yeni kayıtlar açılır).
-- Veritabanında yeni alan yok, **migration gerekmez**. Yeni dosyalar: `admin_devices.css`, `admin_devices.js`, 3 şablon. `dark.css` sonuna koyu tema kuralları eklendi.
-- Test: `python manage.py test core` (yeni `AdminAllDevicesTests`; `AdminSidebarTests` içindeki «Tüm cihazlar tıklanamaz» beklentisi güncellendi).
